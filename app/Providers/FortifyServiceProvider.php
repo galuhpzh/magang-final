@@ -4,14 +4,15 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -41,6 +42,33 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Login memakai NIS atau NIP + password (bukan email). User nonaktif
+        // (is_active = false) ditolak dan kasus gagal apa pun menghasilkan
+        // null, sehingga pesan error seragam ("auth.failed").
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $login = trim((string) $request->input(Fortify::username()));
+
+            if ($login === '') {
+                return null;
+            }
+
+            $user = User::query()
+                ->where(function ($query) use ($login): void {
+                    $query->where('nis', $login)->orWhere('nip', $login);
+                })
+                ->first();
+
+            if (! $user instanceof User) {
+                return null;
+            }
+
+            if (! $user->is_active) {
+                return null;
+            }
+
+            return Hash::check($request->input('password'), $user->password) ? $user : null;
+        });
     }
 
     /**
@@ -49,7 +77,6 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureViews(): void
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
         ]));
 

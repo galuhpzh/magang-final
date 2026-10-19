@@ -1,8 +1,6 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\RateLimiter;
-use Laravel\Fortify\Features;
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -10,51 +8,76 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+test('user can login using NIS', function () {
+    $user = User::factory()->siswa()->create();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'login' => $user->nis,
         'password' => 'password',
     ]);
 
+    $response->assertSessionHasNoErrors();
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-test('users with two factor enabled are redirected to two factor challenge', function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+test('user can login using NIP', function () {
+    $user = User::factory()->admin()->create();
 
-    Features::twoFactorAuthentication([
-        'confirm' => true,
-        'confirmPassword' => true,
-    ]);
-
-    $user = User::factory()->withTwoFactor()->create();
-
-    $response = $this->post(route('login'), [
-        'email' => $user->email,
+    $response = $this->post(route('login.store'), [
+        'login' => $user->nip,
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('two-factor.login'));
-    $response->assertSessionHas('login.id', $user->id);
-    $this->assertGuest();
+    $response->assertSessionHasNoErrors();
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+test('login fails with uniform message when password is wrong', function () {
+    $user = User::factory()->siswa()->create();
 
-    $this->post(route('login.store'), [
-        'email' => $user->email,
+    $response = $this->from(route('login'))->post(route('login.store'), [
+        'login' => $user->nis,
         'password' => 'wrong-password',
     ]);
 
     $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'login' => 'NIS/NIP atau kata sandi salah.',
+    ]);
+});
+
+test('login fails with the same uniform message when identifier is unknown', function () {
+    $user = User::factory()->siswa()->create();
+
+    $response = $this->from(route('login'))->post(route('login.store'), [
+        'login' => '999999999999',
+        'password' => 'wrong-password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'login' => 'NIS/NIP atau kata sandi salah.',
+    ]);
+});
+
+test('inactive user cannot login and gets the same uniform message', function () {
+    $user = User::factory()->siswa()->create(['is_active' => false]);
+
+    $response = $this->from(route('login'))->post(route('login.store'), [
+        'login' => $user->nis,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'login' => 'NIS/NIP atau kata sandi salah.',
+    ]);
 });
 
 test('users can logout', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->siswa()->create();
 
     $response = $this->actingAs($user)->post(route('logout'));
 
@@ -64,14 +87,20 @@ test('users can logout', function () {
 });
 
 test('users are rate limited', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->siswa()->create();
 
-    RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+    $response = null;
 
-    $response = $this->post(route('login.store'), [
-        'email' => $user->email,
-        'password' => 'wrong-password',
-    ]);
+    for ($attempt = 0; $attempt < 6; $attempt++) {
+        $response = $this->post(route('login.store'), [
+            'login' => $user->nis,
+            'password' => 'wrong-password',
+        ]);
+
+        if ($response->status() === 429) {
+            break;
+        }
+    }
 
     $response->assertTooManyRequests();
 });
