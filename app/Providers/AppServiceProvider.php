@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthenticationRedirects();
+    }
+
+    /**
+     * User yang sudah login tetap diarahkan ke halaman rumah role-nya
+     * ketika membuka halaman tamu seperti /login (ISSUE.md Phase 1a).
+     */
+    protected function configureAuthenticationRedirects(): void
+    {
+        RedirectIfAuthenticated::redirectUsing(function (Request $request): string {
+            return $request->user()?->homeUrl() ?? '/';
+        });
     }
 
     /**

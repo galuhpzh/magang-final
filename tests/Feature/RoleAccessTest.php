@@ -1,0 +1,45 @@
+<?php
+
+use App\Models\User;
+
+test('guest is redirected to login when accessing a role page', function () {
+    $this->get('/siswa/absen')->assertRedirect(route('login'));
+    $this->get('/guru/scan')->assertRedirect(route('login'));
+    $this->get('/admin/pengguna')->assertRedirect(route('login'));
+});
+
+test('siswa can access own page and is denied other role pages', function () {
+    $user = User::factory()->siswa()->create();
+
+    $this->actingAs($user)->get('/siswa/absen')->assertOk();
+    $this->actingAs($user)->get('/guru/scan')->assertForbidden();
+    $this->actingAs($user)->get('/admin/pengguna')->assertForbidden();
+});
+
+test('guru can access own page and is denied other role pages', function () {
+    $user = User::factory()->guru()->create();
+
+    $this->actingAs($user)->get('/guru/scan')->assertOk();
+    $this->actingAs($user)->get('/siswa/absen')->assertForbidden();
+    $this->actingAs($user)->get('/admin/pengguna')->assertForbidden();
+});
+
+test('admin can access admin page and is denied other role pages', function () {
+    $user = User::factory()->admin()->create();
+
+    $this->actingAs($user)->get('/admin/pengguna')->assertOk();
+    $this->actingAs($user)->get('/siswa/absen')->assertForbidden();
+    $this->actingAs($user)->get('/guru/scan')->assertForbidden();
+});
+
+test('superadmin can access admin page', function () {
+    $user = User::factory()->superadmin()->create();
+
+    $this->actingAs($user)->get('/admin/pengguna')->assertOk();
+});
+
+test('logged in user visiting login page is redirected to role home', function () {
+    $user = User::factory()->siswa()->create();
+
+    $this->actingAs($user)->get(route('login'))->assertRedirect('/siswa/absen');
+});

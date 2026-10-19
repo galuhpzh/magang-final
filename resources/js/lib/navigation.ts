@@ -1,29 +1,48 @@
-import LayoutGrid from '@lucide/svelte/icons/layout-grid';
-import { dashboard } from '@/routes';
+import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+import ScanLine from '@lucide/svelte/icons/scan-line';
+import Users from '@lucide/svelte/icons/users';
+import { pengguna } from '@/routes/admin';
+import { scan } from '@/routes/guru';
+import { absen } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
 
 /**
  * Menu navigasi utama (sidebar desktop + dock mobile) per role — DESIGN.md §2.5.
  *
- * Phase 0b baru memiliki halaman Dashboard, jadi semua role sama.
- * Fase berikutnya menambah item di sini sesuai cakupan role:
- * siswa → Absen, Riwayat; guru → Scan, Rekap; wali kelas (guru +
- * is_wali_kelas) → Rekap kelas; admin/superadmin → Data Master,
- * Jadwal, Pengguna, Laporan.
+ * Tiap role hanya melihat halaman rumahnya (ISSUE.md Phase 1a):
+ * siswa → Absen, guru → Scan QR, admin/superadmin → Pengguna.
+ * Fase berikutnya menambah item lain sesuai cakupan role:
+ * siswa → Riwayat; guru → Rekap; wali kelas → Rekap kelas;
+ * admin → Data Master, Jadwal, Laporan.
  */
 export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
-    const dashboardItem: NavItem = {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    };
-
     switch (peran) {
         case 'siswa':
+            return [
+                {
+                    title: 'Absen',
+                    href: absen(),
+                    icon: ClipboardCheck,
+                },
+            ];
         case 'guru':
+            return [
+                {
+                    title: 'Scan QR',
+                    href: scan(),
+                    icon: ScanLine,
+                },
+            ];
         case 'admin':
         case 'superadmin':
+            return [
+                {
+                    title: 'Pengguna',
+                    href: pengguna(),
+                    icon: Users,
+                },
+            ];
         default:
-            return [dashboardItem];
+            return [];
     }
 }

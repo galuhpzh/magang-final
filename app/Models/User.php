@@ -23,7 +23,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $email
  * @property string|null $nis
  * @property string|null $nip
- * @property Role $role
+ * @property Role|null $role
  * @property bool $is_wali_kelas
  * @property bool $is_active
  * @property Carbon|null $email_verified_at
