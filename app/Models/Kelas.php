@@ -73,4 +73,14 @@ class Kelas extends Model
     {
         return $this->hasMany(JadwalPelajaran::class);
     }
+
+    /**
+     * Dispensasi jam pulang khusus kelas ini.
+     *
+     * @return HasMany<DispensasiJadwal, $this>
+     */
+    public function dispensasi(): HasMany
+    {
+        return $this->hasMany(DispensasiJadwal::class);
+    }
 }

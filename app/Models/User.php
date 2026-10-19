@@ -117,4 +117,54 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(JadwalPelajaran::class, 'guru_id');
     }
+
+    /**
+     * Baris absensi milik user ini (siswa).
+     *
+     * @return HasMany<Absensi, $this>
+     */
+    public function absensi(): HasMany
+    {
+        return $this->hasMany(Absensi::class, 'siswa_id');
+    }
+
+    /**
+     * Token QR yang pernah dibuat untuk user ini (siswa).
+     *
+     * @return HasMany<AbsensiToken, $this>
+     */
+    public function absensiTokens(): HasMany
+    {
+        return $this->hasMany(AbsensiToken::class, 'siswa_id');
+    }
+
+    /**
+     * Log scan yang dilakukan user ini (guru).
+     *
+     * @return HasMany<ScanLog, $this>
+     */
+    public function scanDilakukan(): HasMany
+    {
+        return $this->hasMany(ScanLog::class, 'guru_id');
+    }
+
+    /**
+     * Absensi yang pernah diubah manual oleh user ini (guru/admin).
+     *
+     * @return HasMany<Absensi, $this>
+     */
+    public function absensiDiubah(): HasMany
+    {
+        return $this->hasMany(Absensi::class, 'diubah_oleh');
+    }
+
+    /**
+     * Dispensasi jadwal yang dibuat user ini (admin).
+     *
+     * @return HasMany<DispensasiJadwal, $this>
+     */
+    public function dispensasiDibuat(): HasMany
+    {
+        return $this->hasMany(DispensasiJadwal::class, 'dibuat_oleh');
+    }
 }
