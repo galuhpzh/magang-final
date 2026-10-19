@@ -1,8 +1,8 @@
 <script module lang="ts">
     export const layout = {
-        title: 'Confirm password',
+        title: 'Konfirmasi kata sandi',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'Ini adalah area aman aplikasi. Konfirmasi kata sandi Anda sebelum melanjutkan.',
     };
 </script>
 
@@ -15,30 +15,15 @@
     import { Label } from '@/components/ui/label';
     import { Spinner } from '@/components/ui/spinner';
     import { store } from '@/routes/password/confirm';
-    import {
-        index as confirmOptions,
-        store as confirmStore,
-    } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
-    import PasskeyVerify from '@/components/PasskeyVerify.svelte';
 </script>
 
-<AppHead title="Confirm password" />
-
-<PasskeyVerify
-    routes={{
-        options: confirmOptions(),
-        submit: confirmStore(),
-    }}
-    label="Confirm with passkey"
-    loadingLabel="Confirming..."
-    separator="Or confirm with password"
-/>
+<AppHead title="Konfirmasi kata sandi" />
 
 <Form {...store.form()} resetOnSuccess>
     {#snippet children({ errors, processing })}
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="password">Kata sandi</Label>
                 <PasswordInput
                     id="password"
                     name="password"
@@ -57,7 +42,7 @@
                     data-test="confirm-password-button"
                 >
                     {#if processing}<Spinner />{/if}
-                    Confirm password
+                    Konfirmasi kata sandi
                 </Button>
             </div>
         </div>
