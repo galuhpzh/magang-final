@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -85,5 +86,35 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function riwayatKelas(): HasMany
     {
         return $this->hasMany(KelasSiswa::class, 'siswa_id');
+    }
+
+    /**
+     * Mata pelajaran yang diampu (via pivot guru_mapel).
+     *
+     * @return BelongsToMany<MataPelajaran, $this>
+     */
+    public function mataPelajaranDiampu(): BelongsToMany
+    {
+        return $this->belongsToMany(MataPelajaran::class, 'guru_mapel', 'guru_id', 'mapel_id');
+    }
+
+    /**
+     * Penugasan mengampu (baris pivot guru_mapel).
+     *
+     * @return HasMany<GuruMapel, $this>
+     */
+    public function penugasanMapel(): HasMany
+    {
+        return $this->hasMany(GuruMapel::class, 'guru_id');
+    }
+
+    /**
+     * Sesi jadwal yang diajar user ini.
+     *
+     * @return HasMany<JadwalPelajaran, $this>
+     */
+    public function jadwalMengajar(): HasMany
+    {
+        return $this->hasMany(JadwalPelajaran::class, 'guru_id');
     }
 }

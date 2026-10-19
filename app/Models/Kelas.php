@@ -63,4 +63,14 @@ class Kelas extends Model
     {
         return $this->hasMany(KelasSiswa::class);
     }
+
+    /**
+     * Sesi jadwal pelajaran kelas ini.
+     *
+     * @return HasMany<JadwalPelajaran, $this>
+     */
+    public function jadwal(): HasMany
+    {
+        return $this->hasMany(JadwalPelajaran::class);
+    }
 }
