@@ -45,7 +45,7 @@ DB_PASSWORD=
 
 ### 4. Buat database kosong
 
-Lewat **phpMyAdmin** (http://localhost/phpmyadmin): tab *Import* tidak perlu — cukup buat database baru bernama `siakad_absensi` dengan collation `utf8mb4_unicode_ci`.
+Lewat **phpMyAdmin** (http://localhost/phpmyadmin): tab _Import_ tidak perlu — cukup buat database baru bernama `siakad_absensi` dengan collation `utf8mb4_unicode_ci`.
 
 Atau lewat terminal:
 
