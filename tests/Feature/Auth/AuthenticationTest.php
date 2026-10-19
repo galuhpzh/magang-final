@@ -86,6 +86,28 @@ test('users can logout', function () {
     $this->assertGuest();
 });
 
+test('after login users are redirected to their role home', function () {
+    $kasus = [
+        [User::factory()->siswa(), '/siswa/absen'],
+        [User::factory()->guru(), '/guru/scan'],
+        [User::factory()->admin(), '/admin/pengguna'],
+        [User::factory()->superadmin(), '/admin/pengguna'],
+    ];
+
+    foreach ($kasus as [$pembuat, $tujuan]) {
+        $user = $pembuat->create();
+
+        $this->post(route('login.store'), [
+            'login' => $user->nis ?? $user->nip,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->get(route('dashboard'))->assertRedirect($tujuan);
+
+        $this->post(route('logout'));
+    }
+});
+
 test('users are rate limited', function () {
     $user = User::factory()->siswa()->create();
 

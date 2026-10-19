@@ -69,6 +69,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Tujuan redirect sesuai role setelah login (ISSUE.md Phase 1a).
+     * Path selaras dengan route per role di routes/web.php.
+     */
+    public function homeUrl(): string
+    {
+        return match ($this->role) {
+            Role::Siswa => '/siswa/absen',
+            Role::Guru => '/guru/scan',
+            default => '/admin/pengguna',
+        };
+    }
+
+    /**
      * Kelas yang diawasi user ini (wali kelas).
      *
      * @return HasMany<Kelas, $this>
