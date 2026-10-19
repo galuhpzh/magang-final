@@ -1,9 +1,9 @@
 /**
- * Role pengguna — selaras dengan kolom `role` pada tabel users
- * (dibuat pada fase auth). Login sebagai siswa memakai NIS,
- * guru/admin memakai NIP.
+ * Role pengguna — selaras dengan enum App\Enums\Role (PRD.md §7).
+ * Wali kelas bukan role terpisah: guru dengan is_wali_kelas = true.
+ * Login: siswa memakai NIS, guru/admin memakai NIP (Phase 1a).
  */
-export type Peran = 'siswa' | 'guru' | 'wali_kelas' | 'admin' | 'superadmin';
+export type Peran = 'siswa' | 'guru' | 'admin' | 'superadmin';
 
 export type User = {
     id: number;

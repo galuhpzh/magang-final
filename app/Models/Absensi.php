@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\MetodeAbsensi;
+use App\Enums\StatusAbsensi;
 use Database\Factories\AbsensiFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,9 +16,9 @@ use Illuminate\Support\Carbon;
  * @property int $siswa_id
  * @property int $jadwal_id
  * @property Carbon $tanggal
- * @property string $status
+ * @property StatusAbsensi $status
  * @property string|null $keterangan
- * @property string $metode
+ * @property MetodeAbsensi $metode
  * @property Carbon|null $waktu_scan
  * @property int|null $diubah_oleh
  * @property Carbon|null $created_at
@@ -47,6 +49,8 @@ class Absensi extends Model
         return [
             'tanggal' => 'date',
             'waktu_scan' => 'datetime',
+            'status' => StatusAbsensi::class,
+            'metode' => MetodeAbsensi::class,
         ];
     }
 

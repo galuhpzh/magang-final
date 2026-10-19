@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Hari;
 use Database\Factories\JadwalPelajaranFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $kelas_id
  * @property int $mapel_id
  * @property int $guru_id
- * @property string $hari
+ * @property Hari $hari
  * @property string $jam_mulai
  * @property string $jam_selesai
  * @property Carbon|null $created_at
@@ -34,6 +35,16 @@ class JadwalPelajaran extends Model
     use HasFactory;
 
     protected $table = 'jadwal_pelajaran';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'hari' => Hari::class,
+        ];
+    }
 
     /**
      * @return BelongsTo<Kelas, $this>

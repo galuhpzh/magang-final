@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusScan;
 use Database\Factories\ScanLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int|null $siswa_id
  * @property int $guru_id
- * @property string $status_scan
+ * @property StatusScan $status_scan
  * @property string $ip_address
  * @property array<string, mixed> $raw_payload
  * @property Carbon|null $created_at
@@ -43,6 +44,7 @@ class ScanLog extends Model
     {
         return [
             'raw_payload' => 'array',
+            'status_scan' => StatusScan::class,
         ];
     }
 

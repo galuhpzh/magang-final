@@ -7,8 +7,9 @@ import type { NavItem, Peran } from '@/types';
  *
  * Phase 0b baru memiliki halaman Dashboard, jadi semua role sama.
  * Fase berikutnya menambah item di sini sesuai cakupan role:
- * siswa → Absen, Riwayat; guru → Scan, Rekap; wali kelas → Rekap kelas;
- * admin/superadmin → Data Master, Jadwal, Pengguna, Laporan.
+ * siswa → Absen, Riwayat; guru → Scan, Rekap; wali kelas (guru +
+ * is_wali_kelas) → Rekap kelas; admin/superadmin → Data Master,
+ * Jadwal, Pengguna, Laporan.
  */
 export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
     const dashboardItem: NavItem = {
@@ -20,7 +21,6 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
     switch (peran) {
         case 'siswa':
         case 'guru':
-        case 'wali_kelas':
         case 'admin':
         case 'superadmin':
         default:
