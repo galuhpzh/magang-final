@@ -35,10 +35,10 @@ class JadwalSeeder extends Seeder
      */
     private array $pasangan = [];
 
-    /** @var array<string, array<string, true>> Jumlah terpakai: hari → jam → guru_id */
+    /** @var array<string, array<string, array<int, true>>> Jumlah terpakai: hari → jam → guru_id → true */
     private array $guruTerpakai = [];
 
-    /** @var array<int, array<string, true>> Mapel terpakai: kelas_id → hari → mapel_id */
+    /** @var array<int, array<string, array<int, true>>> Mapel terpakai: kelas_id → hari → mapel_id → true */
     private array $mapelTerpakai = [];
 
     /**
@@ -78,8 +78,8 @@ class JadwalSeeder extends Seeder
                         ],
                     );
 
-                    $this->guruTerpakai[$hari][$jamMulai][(string) $guruId] = true;
-                    $this->mapelTerpakai[$kelas->id][$hari][(string) $mapelId] = true;
+                    $this->guruTerpakai[$hari][$jamMulai][$guruId] = true;
+                    $this->mapelTerpakai[$kelas->id][$hari][$mapelId] = true;
                 }
             }
         });
@@ -101,11 +101,11 @@ class JadwalSeeder extends Seeder
             $pasangan = $this->pasangan[($offset + $i) % $jumlah];
             [$mapelId, $guruId] = $pasangan;
 
-            if (isset($this->mapelTerpakai[$kelasId][$hari][(string) $mapelId])) {
+            if (isset($this->mapelTerpakai[$kelasId][$hari][$mapelId])) {
                 continue;
             }
 
-            if (! isset($this->guruTerpakai[$hari][$jamMulai][(string) $guruId])) {
+            if (! isset($this->guruTerpakai[$hari][$jamMulai][$guruId])) {
                 return $pasangan;
             }
         }

@@ -56,9 +56,9 @@ class DataMasterSeeder extends Seeder
     ];
 
     /**
-     * Penugasan mengampu: nip guru → kode mapel.
+     * Penugasan mengampu: nip guru → daftar kode mapel.
      *
-     * @var array<string, array<int, string>>
+     * @var array<int, list<string>>
      */
     private const PENUGASAN = [
         '100000011' => ['INF', 'SJK'],
