@@ -7,15 +7,39 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Token design system — sumber kebenaran: DESIGN.md.
+ *
+ * Catatan pemetaan:
+ * - Spasi default Tailwind (4/8/12/16/24/32/48/64px) sudah sama persis dengan
+ *   skala --space-* DESIGN.md, jadi tidak didefinisikan ulang.
+ * - Ukuran teks base/sm/xs/h2/h3 juga sama dengan default Tailwind; hanya
+ *   display dan h1 (pakai clamp) yang ditambahkan sebagai utility khusus.
+ * - Nama variabel shadcn dipertahankan agar komponen ui/* tetap bekerja,
+ *   nilainya diambil dari token DESIGN.md (lihat blok :root/.dark di bawah).
+ */
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Radius — DESIGN.md §1.4 */
+    --radius-sm: 6px; /* badge, tag, chip status */
+    --radius-md: 10px; /* button, input */
+    --radius-lg: 16px; /* card */
+    --radius-xl: 24px; /* modal, bottom sheet, dock nav */
+    --radius-2xl: 24px;
+    --radius-full: 9999px; /* avatar, QR frame, dock aktif */
+    --radius: 10px;
+
+    /* Skala teks tambahan — DESIGN.md §1.2 */
+    --text-display: clamp(2rem, 5vw, 3rem);
+    --text-h1: clamp(1.5rem, 3vw, 2rem);
+
+    /* Bayangan — DESIGN.md §1.4 */
+    --shadow-sm: 0 1px 2px rgba(28, 19, 51, 0.06);
+    --shadow-md: 0 4px 12px rgba(28, 19, 51, 0.1);
+    --shadow-lg: 0 12px 32px rgba(28, 19, 51, 0.14);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -59,6 +83,25 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Status kehadiran & semantik — DESIGN.md §1.1 (wajib ikon + teks, bukan warna saja) */
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-error: var(--error);
+    --color-error-soft: var(--error-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --color-sick: var(--sick);
+    --color-sick-soft: var(--sick-soft);
+
+    /* Token tambahan khusus DESIGN.md yang tidak punya padanan shadcn */
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-subtle: var(--subtle);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
 }
 
 /*
@@ -83,83 +126,125 @@
     body,
     html {
         --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
+            'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+            'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     }
 }
 
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(0 0% 9%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
-    --chart-1: hsl(12 76% 61%);
-    --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(0 0% 98%);
+    /* === Background & Surface (DESIGN.md §1.1 — mode terang) === */
+    --background: #f6f5fa;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --popover: #ffffff;
+    --sidebar-background: #ffffff;
+    --sidebar: #ffffff;
+
+    --surface-2: #f0eef7;
+    --secondary: #f0eef7;
+    --muted: #f0eef7;
+
+    --border: #e2dfee;
+    --input: #e2dfee;
+    --sidebar-border: #e2dfee;
+
+    /* === Text === */
+    --foreground: #1c1333;
+    --card-foreground: #1c1333;
+    --popover-foreground: #1c1333;
+    --sidebar-foreground: #1c1333;
+    --secondary-foreground: #1c1333;
+
+    --muted-foreground: #675e7d; /* DESIGN.md: --muted (teks sekunder) */
+    --subtle: #9890ab; /* DESIGN.md: --subtle (placeholder, disabled) */
+
+    /* === Brand Accent (DESIGN.md: --accent = #29166F) === */
+    --primary: #29166f;
+    --primary-foreground: #ffffff; /* DESIGN.md: --accent-foreground */
+    --primary-hover: #1f1055;
+    --accent-hover: #1f1055; /* DESIGN.md: --accent-hover */
+
+    --accent-soft: #efeafa; /* DESIGN.md: --accent-soft */
+    --accent: #efeafa; /* bg hover halus (setara --accent-soft) */
+    --accent-foreground: #29166f;
+
+    --sidebar-primary: #29166f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #efeafa;
+    --sidebar-accent-foreground: #29166f;
+
+    --ring: #29166f;
+    --sidebar-ring: #29166f;
+
+    /* === Semantic (status kehadiran & umum — DESIGN.md §1.1) === */
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --warning: #b45309;
+    --warning-soft: #fef3c7;
+    --error: #b91c1c;
+    --error-soft: #fee2e2;
+    --info: #1d4ed8;
+    --info-soft: #dbeafe;
+    --sick: #7e22ce;
+    --sick-soft: #f3e8ff;
+
+    --destructive: #b91c1c;
+    --destructive-foreground: #ffffff;
+
+    /* Grafik rekap — selaras palet brand + semantik */
+    --chart-1: #29166f;
+    --chart-2: #15803d;
+    --chart-3: #b45309;
+    --chart-4: #1d4ed8;
+    --chart-5: #7e22ce;
 }
 
 .dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
-    --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    /* === Background & Surface (DESIGN.md §1.1 — mode gelap) === */
+    --background: #15101f;
+    --surface: #1e1830;
+    --card: #1e1830;
+    --popover: #1e1830;
+    --sidebar-background: #1e1830;
+    --sidebar: #1e1830;
+
+    --surface-2: #271f3c;
+    --secondary: #271f3c;
+    --muted: #271f3c;
+
+    --border: #362c50;
+    --input: #362c50;
+    --sidebar-border: #362c50;
+
+    /* === Text === */
+    --foreground: #f1eefa;
+    --card-foreground: #f1eefa;
+    --popover-foreground: #f1eefa;
+    --sidebar-foreground: #f1eefa;
+    --secondary-foreground: #f1eefa;
+
+    --muted-foreground: #b6adcc;
+    --subtle: #7d7495;
+
+    /* === Brand Accent (dilightkan agar kontras di atas bg gelap) === */
+    --primary: #8b6fe8;
+    --primary-foreground: #15101f;
+    --primary-hover: #a48df0;
+    --accent-hover: #a48df0;
+
+    --accent-soft: #332a54;
+    --accent: #332a54;
+    --accent-foreground: #8b6fe8;
+
+    --sidebar-primary: #8b6fe8;
+    --sidebar-primary-foreground: #15101f;
+    --sidebar-accent: #332a54;
+    --sidebar-accent-foreground: #8b6fe8;
+
+    --ring: #8b6fe8;
+    --sidebar-ring: #8b6fe8;
+
+    /* Status semantik tetap memakai token terang (kotak badge tetap terbaca) */
 }
 
 @layer base {
