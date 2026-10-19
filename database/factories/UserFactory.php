@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -55,6 +56,64 @@ class UserFactory extends Factory
             'two_factor_secret' => encrypt('secret'),
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    /**
+     * Siswa dengan NIS unik (login memakai NIS, Phase 1a).
+     */
+    public function siswa(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Siswa,
+            'nis' => fake()->unique()->numerify('3########'),
+            'nip' => null,
+        ]);
+    }
+
+    /**
+     * Guru dengan NIP unik (login memakai NIP, Phase 1a).
+     */
+    public function guru(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Guru,
+            'nip' => fake()->unique()->numerify('19########'),
+            'nis' => null,
+        ]);
+    }
+
+    /**
+     * Guru yang juga wali kelas.
+     */
+    public function waliKelas(): static
+    {
+        return $this->guru()->state(fn (array $attributes) => [
+            'is_wali_kelas' => true,
+        ]);
+    }
+
+    /**
+     * Admin (NIP juga dipakai untuk login admin).
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Admin,
+            'nip' => fake()->unique()->numerify('18########'),
+            'nis' => null,
+        ]);
+    }
+
+    /**
+     * Superadmin.
+     */
+    public function superadmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Superadmin,
+            'nip' => fake()->unique()->numerify('17########'),
+            'nis' => null,
         ]);
     }
 }
