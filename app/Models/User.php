@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_wali_kelas
  * @property bool $is_active
  * @property string $password
+ * @property Carbon|null $password_changed_at
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -52,6 +53,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'password_changed_at' => 'datetime',
             'role' => Role::class,
             'is_wali_kelas' => 'boolean',
             'is_active' => 'boolean',

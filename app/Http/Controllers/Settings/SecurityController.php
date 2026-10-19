@@ -27,9 +27,11 @@ class SecurityController extends Controller
      */
     public function update(PasswordUpdateRequest $request): RedirectResponse
     {
-        $request->user()->update([
-            'password' => $request->password,
-        ]);
+        $user = $request->user();
+        $user->password = $request->password;
+        // Kolom internal (bukan fillable): menandai kapan terakhir ganti sandi.
+        $user->password_changed_at = now();
+        $user->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Kata sandi berhasil diperbarui.']);
 

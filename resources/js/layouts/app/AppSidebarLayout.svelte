@@ -5,6 +5,7 @@
     import AppShell from '@/components/AppShell.svelte';
     import AppSidebar from '@/components/AppSidebar.svelte';
     import AppSidebarHeader from '@/components/AppSidebarHeader.svelte';
+    import PasswordReminder from '@/components/PasswordReminder.svelte';
     import { Toaster } from '@/components/ui/sonner';
     import type { BreadcrumbItem } from '@/types';
 
@@ -21,6 +22,7 @@
     <AppSidebar />
     <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
         <AppSidebarHeader {breadcrumbs} />
+        <PasswordReminder />
         {@render children?.()}
     </AppContent>
     <Toaster />

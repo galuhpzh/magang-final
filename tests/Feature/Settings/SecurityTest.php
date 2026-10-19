@@ -44,7 +44,27 @@ test('password can be updated', function () {
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('security.edit'));
 
-    expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    $user->refresh();
+
+    expect(Hash::check('new-password', $user->password))->toBeTrue();
+    expect($user->password_changed_at)->not->toBeNull();
+});
+
+test('password_changed_at stays null when update fails', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->from(route('security.edit'))
+        ->put(route('user-password.update'), [
+            'current_password' => 'wrong-password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ]);
+
+    $response->assertSessionHasErrors('current_password');
+
+    expect($user->refresh()->password_changed_at)->toBeNull();
 });
 
 test('correct password must be provided to update password', function () {

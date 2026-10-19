@@ -11,6 +11,8 @@ export type User = {
     email: string | null;
     avatar?: string;
     role?: Peran | null;
+    /** null = belum pernah ganti kata sandi sejak akun dibuat */
+    password_changed_at: string | null;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
