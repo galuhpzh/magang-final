@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import AppContent from '@/components/AppContent.svelte';
+    import AppDock from '@/components/AppDock.svelte';
     import AppShell from '@/components/AppShell.svelte';
     import AppSidebar from '@/components/AppSidebar.svelte';
     import AppSidebarHeader from '@/components/AppSidebarHeader.svelte';
@@ -23,4 +24,5 @@
         {@render children?.()}
     </AppContent>
     <Toaster />
+    <AppDock />
 </AppShell>

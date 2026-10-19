@@ -38,7 +38,7 @@
             return () => {};
         }
 
-        const media = window.matchMedia('(max-width: 768px)');
+        const media = window.matchMedia('(max-width: 767px)');
         const update = () => set(media.matches);
         update();
         media.addEventListener('change', update);
