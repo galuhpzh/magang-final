@@ -16,6 +16,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             PenggunaSeeder::class,
+            DataMasterSeeder::class,
+            JadwalSeeder::class,
+            HariLiburSeeder::class,
         ]);
     }
 }
