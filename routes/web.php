@@ -31,6 +31,8 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('kelas', [KelasController::class, 'store'])->name('kelas.store');
     Route::put('kelas/{kelas}', [KelasController::class, 'update'])->name('kelas.update');
     Route::delete('kelas/{kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
+    Route::post('kelas/{kelas}/anggota', [KelasController::class, 'storeAnggota'])->name('kelas.anggota.store');
+    Route::delete('kelas/{kelas}/anggota/{anggota}', [KelasController::class, 'destroyAnggota'])->name('kelas.anggota.destroy');
 
     Route::post('jurusan', [JurusanController::class, 'store'])->name('jurusan.store');
     Route::put('jurusan/{jurusan}', [JurusanController::class, 'update'])->name('jurusan.update');

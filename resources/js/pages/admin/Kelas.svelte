@@ -39,6 +39,12 @@
     import KelasController from '@/actions/App/Http/Controllers/Admin/KelasController';
     import { kelas as kelasUrl } from '@/routes/admin';
 
+    type Anggota = {
+        id: number;
+        tahun_ajaran: string;
+        siswa: { id: number; name: string; nis: string | null } | null;
+    };
+
     type Kelas = {
         id: number;
         nama: string;
@@ -48,6 +54,7 @@
         jam_masuk: string;
         jam_pulang: string;
         jumlah_siswa: number;
+        anggota: Anggota[];
     };
 
     type Jurusan = {
@@ -84,6 +91,7 @@
         pilihan: {
             jurusan: { id: number; kode: string; nama: string }[];
             wali: { id: number; name: string; nip: string | null }[];
+            siswa: { id: number; name: string; nis: string | null }[];
         };
     } = $props();
 
@@ -93,9 +101,19 @@
     let editingKelas = $state<Kelas | null>(null);
     let editingJurusan = $state<Jurusan | null>(null);
     let hapus = $state<JenisHapus | null>(null);
+    let anggotaTarget = $state<Kelas | null>(null);
+    let hapusAnggotaId = $state<number | null>(null);
 
     $effect.pre(() => {
         q = filters.q;
+    });
+
+    /* Jaga dialog anggota tetap sinkron setelah data kelas dimuat ulang. */
+    $effect.pre(() => {
+        if (anggotaTarget !== null) {
+            anggotaTarget =
+                kelas.data.find((item) => item.id === anggotaTarget?.id) ?? null;
+        }
     });
 
     function kunjungi(parameter: Record<string, string | number>) {
@@ -265,6 +283,16 @@
                                             type="button"
                                             variant="ghost"
                                             size="sm"
+                                            onclick={() => (anggotaTarget = kelasItem)}
+                                            data-test="kelola-siswa"
+                                        >
+                                            <Users class="size-4" />
+                                            Siswa
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
                                             onclick={() => bukaEditKelas(kelasItem)}
                                             data-test="edit-kelas"
                                         >
@@ -316,6 +344,15 @@
                             <dd>{kelasItem.jumlah_siswa}</dd>
                         </dl>
                         <div class="flex flex-wrap gap-1 border-t pt-2">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onclick={() => (anggotaTarget = kelasItem)}
+                            >
+                                <Users class="size-4" />
+                                Siswa
+                            </Button>
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -832,6 +869,154 @@
                         </DialogFooter>
                     {/snippet}
                 </Form>
+            {/if}
+        </DialogContent>
+    </Dialog>
+{/if}
+
+{#if anggotaTarget}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                anggotaTarget = null;
+                hapusAnggotaId = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = anggotaTarget}
+            <DialogTitle>Siswa — {item.nama}</DialogTitle>
+            <DialogDescription>
+                Daftar anggota per tahun ajaran dan form untuk menambah siswa baru ke kelas
+                ini.
+            </DialogDescription>
+
+            <Form
+                {...KelasController.storeAnggota.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (hapusAnggotaId = null)}
+                resetOnSuccess
+            >
+                {#snippet children({ errors, processing })}
+                    <div class="grid gap-2">
+                        <Label for="anggota-tahun">Tahun ajaran</Label>
+                        <Input
+                            id="anggota-tahun"
+                            name="tahun_ajaran"
+                            required
+                            maxlength={9}
+                            placeholder="2025/2026"
+                        />
+                        <InputError message={errors.tahun_ajaran} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Pilih siswa</Label>
+                        <div class="max-h-48 space-y-1 overflow-y-auto rounded-md border p-2">
+                            {#if pilihan.siswa.length === 0}
+                                <p class="text-sm text-muted-foreground">
+                                    Semua siswa sudah terdaftar di kelas.
+                                </p>
+                            {:else}
+                                {#each pilihan.siswa as siswa (siswa.id)}
+                                    <label
+                                        class="flex cursor-pointer items-center gap-2 rounded-sm px-1 py-0.5 text-sm hover:bg-surface"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            class="size-4 rounded border-input"
+                                            name="siswa_ids[]"
+                                            value={siswa.id}
+                                        />
+                                        <span class="min-w-0 flex-1 truncate">{siswa.name}</span>
+                                        <span class="font-mono text-xs text-muted-foreground">
+                                            {siswa.nis}
+                                        </span>
+                                    </label>
+                                {/each}
+                            {/if}
+                        </div>
+                        <InputError message={errors.siswa_ids} />
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onclick={() => (anggotaTarget = null)}
+                        >
+                            Tutup
+                        </Button>
+                        <Button type="submit" disabled={processing} data-test="simpan-anggota">
+                            Tambah siswa
+                        </Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
+
+            {#if item.anggota.length > 0}
+                <div class="border-t pt-3">
+                    <h3 class="text-sm font-medium">Anggota kelas ({item.anggota.length})</h3>
+                    <ul class="mt-2 max-h-52 space-y-1 overflow-y-auto">
+                        {#each item.anggota as anggota (anggota.id)}
+                            <li
+                                class="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-sm"
+                                data-test="baris-anggota"
+                            >
+                                <span class="min-w-0">
+                                    <span class="block truncate font-medium">
+                                        {anggota.siswa?.name ?? 'Siswa'}
+                                    </span>
+                                    <span class="font-mono text-xs text-muted-foreground">
+                                        {anggota.siswa?.nis} · {anggota.tahun_ajaran}
+                                    </span>
+                                </span>
+                                {#if hapusAnggotaId === anggota.id}
+                                    <span class="flex shrink-0 items-center gap-1">
+                                        <Form
+                                            {...KelasController.destroyAnggota.form([
+                                                item.id,
+                                                anggota.id,
+                                            ])}
+                                            options={{ preserveScroll: true }}
+                                            onSuccess={() => (hapusAnggotaId = null)}
+                                        >
+                                            {#snippet children({ processing })}
+                                                <Button
+                                                    type="submit"
+                                                    size="sm"
+                                                    variant="destructive"
+                                                    disabled={processing}
+                                                    data-test="konfirmasi-hapus-anggota"
+                                                >
+                                                    Keluarkan
+                                                </Button>
+                                            {/snippet}
+                                        </Form>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onclick={() => (hapusAnggotaId = null)}
+                                        >
+                                            Batal
+                                        </Button>
+                                    </span>
+                                {:else}
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        onclick={() => (hapusAnggotaId = anggota.id)}
+                                        data-test="hapus-anggota"
+                                    >
+                                        <Trash2 class="size-4" />
+                                        Keluarkan
+                                    </Button>
+                                {/if}
+                            </li>
+                        {/each}
+                    </ul>
+                </div>
             {/if}
         </DialogContent>
     </Dialog>

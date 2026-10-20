@@ -291,3 +291,149 @@ test('jurusan kosong dapat dihapus', function () {
 
     $this->assertDatabaseMissing('jurusan', ['id' => $jurusan->id]);
 });
+
+test('admin menambahkan beberapa siswa ke kelas per tahun ajaran', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+    $siswaA = User::factory()->siswa()->create();
+    $siswaB = User::factory()->siswa()->create();
+
+    $this->actingAs($admin)->post("/admin/kelas/{$kelas->id}/anggota", [
+        'tahun_ajaran' => '2025/2026',
+        'siswa_ids' => [$siswaA->id, $siswaB->id],
+    ])->assertRedirect(route('admin.kelas'));
+
+    $this->assertDatabaseHas('kelas_siswa', [
+        'kelas_id' => $kelas->id,
+        'siswa_id' => $siswaA->id,
+        'tahun_ajaran' => '2025/2026',
+    ]);
+    $this->assertDatabaseHas('kelas_siswa', [
+        'kelas_id' => $kelas->id,
+        'siswa_id' => $siswaB->id,
+        'tahun_ajaran' => '2025/2026',
+    ]);
+});
+
+test('siswa yang sudah terdaftar di kelas lain pada tahun sama ditolak', function () {
+    $admin = User::factory()->admin()->create();
+    $kelasA = Kelas::factory()->create();
+    $kelasB = Kelas::factory()->create();
+    $siswaTerdaftar = User::factory()->siswa()->create();
+    $siswaBebas = User::factory()->siswa()->create();
+
+    KelasSiswa::factory()->create([
+        'siswa_id' => $siswaTerdaftar->id,
+        'kelas_id' => $kelasB->id,
+        'tahun_ajaran' => '2025/2026',
+    ]);
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelasA->id}/anggota", [
+            'tahun_ajaran' => '2025/2026',
+            'siswa_ids' => [$siswaTerdaftar->id, $siswaBebas->id],
+        ])
+        ->assertSessionHasErrors('siswa_ids');
+
+    $this->assertDatabaseMissing('kelas_siswa', [
+        'kelas_id' => $kelasA->id,
+        'siswa_id' => $siswaTerdaftar->id,
+    ]);
+    $this->assertDatabaseMissing('kelas_siswa', [
+        'kelas_id' => $kelasA->id,
+        'siswa_id' => $siswaBebas->id,
+    ]);
+});
+
+test('penambahan siswa yang sudah terdaftar di kelas yang sama tidak menggandakan data', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+    $siswa = User::factory()->siswa()->create();
+
+    KelasSiswa::factory()->create([
+        'siswa_id' => $siswa->id,
+        'kelas_id' => $kelas->id,
+        'tahun_ajaran' => '2025/2026',
+    ]);
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelas->id}/anggota", [
+            'tahun_ajaran' => '2025/2026',
+            'siswa_ids' => [$siswa->id],
+        ])
+        ->assertRedirect(route('admin.kelas'));
+
+    expect(KelasSiswa::where('siswa_id', $siswa->id)->count())->toBe(1);
+});
+
+test('format tahun ajaran divalidasi', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+    $siswa = User::factory()->siswa()->create();
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelas->id}/anggota", [
+            'tahun_ajaran' => '2025-2026',
+            'siswa_ids' => [$siswa->id],
+        ])
+        ->assertSessionHasErrors('tahun_ajaran');
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelas->id}/anggota", [
+            'tahun_ajaran' => '2025/2027',
+            'siswa_ids' => [$siswa->id],
+        ])
+        ->assertSessionHasErrors('tahun_ajaran');
+});
+
+test('penambahan tanpa pilihan siswa ditolak', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelas->id}/anggota", ['tahun_ajaran' => '2025/2026'])
+        ->assertSessionHasErrors('siswa_ids');
+});
+
+test('siswa_ids harus berisi siswa, bukan guru', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+    $guru = User::factory()->guru()->create();
+
+    $this->actingAs($admin)
+        ->post("/admin/kelas/{$kelas->id}/anggota", [
+            'tahun_ajaran' => '2025/2026',
+            'siswa_ids' => [$guru->id],
+        ])
+        ->assertSessionHasErrors('siswa_ids.0');
+});
+
+test('admin mengeluarkan siswa dari kelas', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create();
+    $siswa = User::factory()->siswa()->create();
+    $anggota = KelasSiswa::factory()->create([
+        'siswa_id' => $siswa->id,
+        'kelas_id' => $kelas->id,
+        'tahun_ajaran' => '2025/2026',
+    ]);
+
+    $this->actingAs($admin)
+        ->delete("/admin/kelas/{$kelas->id}/anggota/{$anggota->id}")
+        ->assertRedirect(route('admin.kelas'));
+
+    $this->assertDatabaseMissing('kelas_siswa', ['id' => $anggota->id]);
+});
+
+test('anggota kelas lain tidak bisa dikeluarkan lewat kelas ini', function () {
+    $admin = User::factory()->admin()->create();
+    $kelasA = Kelas::factory()->create();
+    $kelasB = Kelas::factory()->create();
+    $anggota = KelasSiswa::factory()->create(['kelas_id' => $kelasB->id]);
+
+    $this->actingAs($admin)
+        ->delete("/admin/kelas/{$kelasA->id}/anggota/{$anggota->id}")
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('kelas_siswa', ['id' => $anggota->id]);
+});

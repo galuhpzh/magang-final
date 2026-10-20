@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAnggotaRequest;
 use App\Http\Requests\Admin\StoreKelasRequest;
 use App\Http\Requests\Admin\UpdateKelasRequest;
 use App\Models\Jurusan;
@@ -13,6 +14,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,7 +39,7 @@ class KelasController extends Controller
             ->pluck('jumlah', 'kelas_id');
 
         $dataKelas = Kelas::query()
-            ->with(['jurusan:id,kode,nama', 'waliKelas:id,name,nip'])
+            ->with(['jurusan:id,kode,nama', 'waliKelas:id,name,nip', 'anggota.siswa:id,name,nis'])
             ->when($q !== '', fn ($query) => $query->where(
                 fn ($inner) => $inner
                     ->where('kelas.nama', 'like', "%{$q}%")
@@ -66,6 +68,19 @@ class KelasController extends Controller
                 'jam_masuk' => substr($kelas->jam_masuk_default, 0, 5),
                 'jam_pulang' => substr($kelas->jam_pulang_default, 0, 5),
                 'jumlah_siswa' => (int) ($jumlahSiswa[$kelas->id] ?? 0),
+                'anggota' => $kelas->anggota
+                    ->sortBy(fn (KelasSiswa $anggota) => $anggota->siswa->name)
+                    ->sortByDesc('tahun_ajaran')
+                    ->map(fn (KelasSiswa $anggota) => [
+                        'id' => $anggota->id,
+                        'tahun_ajaran' => $anggota->tahun_ajaran,
+                        'siswa' => $anggota->siswa === null ? null : [
+                            'id' => $anggota->siswa->id,
+                            'name' => $anggota->siswa->name,
+                            'nis' => $anggota->siswa->nis,
+                        ],
+                    ])
+                    ->values(),
             ]);
 
         $dataJurusan = Jurusan::query()
@@ -99,8 +114,85 @@ class KelasController extends Controller
                     ->orderBy('name')
                     ->get(['id', 'name', 'nip'])
                     ->values(),
+                'siswa' => User::query()
+                    ->where('role', Role::Siswa->value)
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'nis'])
+                    ->values(),
             ],
         ]);
+    }
+
+    /**
+     * Assign siswa ke kelas per tahun ajaran — Phase 2b (keputusan owner:
+     * satu siswa hanya boleh punya satu kelas per tahun ajaran, konflik
+     * ditolak dengan pesan jelas).
+     */
+    public function storeAnggota(StoreAnggotaRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $data = $request->validated();
+        $siswaIds = array_values(array_unique(array_map('intval', $data['siswa_ids'])));
+        $tahunAjaran = $data['tahun_ajaran'];
+
+        $konflik = KelasSiswa::query()
+            ->with('siswa:id,name')
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->whereIn('siswa_id', $siswaIds)
+            ->where('kelas_id', '!=', $kelas->id)
+            ->get();
+
+        if ($konflik->isNotEmpty()) {
+            $daftarNama = $konflik->pluck('siswa.name')->implode(', ');
+
+            throw ValidationException::withMessages([
+                'siswa_ids' => "Siswa berikut sudah terdaftar di kelas lain pada tahun ajaran {$tahunAjaran}: {$daftarNama}. Keluarkan dulu dari kelas tersebut.",
+            ]);
+        }
+
+        $sudahTerdaftar = KelasSiswa::query()
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->whereIn('siswa_id', $siswaIds)
+            ->where('kelas_id', $kelas->id)
+            ->pluck('siswa_id')
+            ->all();
+
+        $baru = array_values(array_diff($siswaIds, $sudahTerdaftar));
+
+        DB::transaction(function () use ($kelas, $baru, $tahunAjaran): void {
+            foreach ($baru as $siswaId) {
+                KelasSiswa::create([
+                    'kelas_id' => $kelas->id,
+                    'siswa_id' => $siswaId,
+                    'tahun_ajaran' => $tahunAjaran,
+                ]);
+            }
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => count($baru) === 0
+                ? 'Semua siswa tersebut sudah terdaftar di kelas ini.'
+                : count($baru).' siswa berhasil ditambahkan ke '.$kelas->nama.'.',
+        ]);
+
+        return redirect()->route('admin.kelas');
+    }
+
+    /**
+     * Keluarkan siswa dari kelas — Phase 2b. Hanya anggota kelas terkait.
+     */
+    public function destroyAnggota(Kelas $kelas, KelasSiswa $anggota): RedirectResponse
+    {
+        if ($anggota->kelas_id !== $kelas->id) {
+            abort(404);
+        }
+
+        $anggota->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Siswa dikeluarkan dari kelas.']);
+
+        return redirect()->route('admin.kelas');
     }
 
     /**
