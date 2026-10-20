@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\JurusanController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MataPelajaranController;
@@ -44,6 +45,8 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::put('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'update'])->name('mata-pelajaran.update');
     Route::delete('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'destroy'])->name('mata-pelajaran.destroy');
     Route::patch('mata-pelajaran/{mapel}/pengampu', [MataPelajaranController::class, 'syncPengampu'])->name('mata-pelajaran.pengampu');
+
+    Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal');
 });
 
 require __DIR__.'/settings.php';
