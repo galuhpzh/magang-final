@@ -47,6 +47,9 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::patch('mata-pelajaran/{mapel}/pengampu', [MataPelajaranController::class, 'syncPengampu'])->name('mata-pelajaran.pengampu');
 
     Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal');
+    Route::post('jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
+    Route::put('jadwal/{jadwal}', [JadwalController::class, 'update'])->name('jadwal.update');
+    Route::delete('jadwal/{jadwal}', [JadwalController::class, 'destroy'])->name('jadwal.destroy');
 });
 
 require __DIR__.'/settings.php';
