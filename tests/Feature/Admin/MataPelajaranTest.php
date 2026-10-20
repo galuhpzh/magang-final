@@ -72,3 +72,34 @@ test('mata pelajaran tanpa jadwal dapat dihapus beserta penugasan pengampu', fun
     $this->assertDatabaseMissing('mata_pelajaran', ['id' => $mapel->id]);
     $this->assertDatabaseMissing('guru_mapel', ['mapel_id' => $mapel->id]);
 });
+
+test('admin mengatur guru pengampu dengan multi-select', function () {
+    $admin = User::factory()->admin()->create();
+    $guruLama = User::factory()->guru()->create();
+    $guruBaru = User::factory()->guru()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $mapel->pengampu()->attach($guruLama->id);
+
+    $this->actingAs($admin)
+        ->patch("/admin/mata-pelajaran/{$mapel->id}/pengampu", ['guru_ids' => [$guruBaru->id]])
+        ->assertRedirect(route('admin.mata-pelajaran'));
+
+    $this->assertDatabaseMissing('guru_mapel', [
+        'mapel_id' => $mapel->id,
+        'guru_id' => $guruLama->id,
+    ]);
+    $this->assertDatabaseHas('guru_mapel', [
+        'mapel_id' => $mapel->id,
+        'guru_id' => $guruBaru->id,
+    ]);
+});
+
+test('daftar guru pengampu hanya boleh berisi guru', function () {
+    $admin = User::factory()->admin()->create();
+    $siswa = User::factory()->siswa()->create();
+    $mapel = MataPelajaran::factory()->create();
+
+    $this->actingAs($admin)
+        ->patch("/admin/mata-pelajaran/{$mapel->id}/pengampu", ['guru_ids' => [$siswa->id]])
+        ->assertSessionHasErrors('guru_ids.0');
+});

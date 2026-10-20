@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMataPelajaranRequest;
+use App\Http\Requests\Admin\SyncPengampuRequest;
 use App\Http\Requests\Admin\UpdateMataPelajaranRequest;
 use App\Models\MataPelajaran;
 use App\Models\User;
@@ -90,18 +91,29 @@ class MataPelajaranController extends Controller
      */
     public function destroy(MataPelajaran $mapel): RedirectResponse
     {
-        if ($mapel->jadwal()->exists()) {
-            return back()->withErrors([
-                'hapus' => 'Mata pelajaran masih dipakai jadwal pelajaran. Hapus atau ubah jadwalnya terlebih dahulu.',
-            ]);
-        }
-
         DB::transaction(function () use ($mapel): void {
             $mapel->penugasan()->delete();
             $mapel->delete();
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Mata pelajaran berhasil dihapus.']);
+
+        return redirect()->route('admin.mata-pelajaran');
+    }
+
+    /**
+     * Sync guru pengampu (multi-select) — Phase 2c. Pencabutan ditolak jika guru
+     * masih memiliki jadwal pada mata pelajaran ini (keputusan owner).
+     */
+    public function syncPengampu(SyncPengampuRequest $request, MataPelajaran $mapel): RedirectResponse
+    {
+        $baru = array_values(array_unique(array_map('intval', $request->validated()['guru_ids'] ?? [])));
+
+        DB::transaction(function () use ($mapel, $baru): void {
+            $mapel->pengampu()->sync($baru);
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengampu mata pelajaran diperbarui.']);
 
         return redirect()->route('admin.mata-pelajaran');
     }

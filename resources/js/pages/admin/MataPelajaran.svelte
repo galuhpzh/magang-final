@@ -18,6 +18,7 @@
     import Plus from '@lucide/svelte/icons/plus';
     import Search from '@lucide/svelte/icons/search';
     import Trash2 from '@lucide/svelte/icons/trash-2';
+    import UserCog from '@lucide/svelte/icons/user-cog';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import Heading from '@/components/Heading.svelte';
@@ -57,6 +58,7 @@
     let q = $state('');
     let dialogTambah = $state(false);
     let editing = $state<Mapel | null>(null);
+    let kelola = $state<Mapel | null>(null);
     let hapus = $state<Mapel | null>(null);
 
     $effect.pre(() => {
@@ -151,6 +153,16 @@
                                         type="button"
                                         variant="ghost"
                                         size="sm"
+                                        onclick={() => (kelola = mapelItem)}
+                                        data-test="kelola-pengampu"
+                                    >
+                                        <UserCog class="size-4" />
+                                        Pengampu
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
                                         onclick={() => (editing = mapelItem)}
                                         data-test="edit-mapel"
                                     >
@@ -194,6 +206,15 @@
                         {/if}
                     </p>
                     <div class="flex flex-wrap gap-1 border-t pt-2">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onclick={() => (kelola = mapelItem)}
+                        >
+                            <UserCog class="size-4" />
+                            Pengampu
+                        </Button>
                         <Button
                             type="button"
                             variant="ghost"
@@ -297,6 +318,63 @@
     </Dialog>
 {/if}
 
+{#if kelola}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                kelola = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = kelola}
+            <Form
+                {...MataPelajaranController.syncPengampu.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (kelola = null)}
+            >
+                {#snippet children({ errors, processing })}
+                    <DialogTitle>Guru Pengampu — {item.nama}</DialogTitle>
+                    <DialogDescription>
+                        Centang guru yang mengampu mata pelajaran ini. Pengampu yang masih
+                        memiliki jadwal tidak bisa dicabut.
+                    </DialogDescription>
+                    <div class="max-h-64 space-y-1 overflow-y-auto rounded-md border p-2">
+                        {#each pilihan.guru as guru (guru.id)}
+                            <label
+                                class="flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-surface"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="size-4 rounded border-input"
+                                    name="guru_ids[]"
+                                    value={guru.id}
+                                    checked={item.pengampu.some((p) => p.id === guru.id)}
+                                />
+                                <span class="min-w-0 flex-1 truncate">
+                                    {guru.name}{guru.nip ? ` (${guru.nip})` : ''}
+                                    {#if !guru.is_active}
+                                        <span class="text-muted-foreground">· nonaktif</span>
+                                    {/if}
+                                </span>
+                            </label>
+                        {/each}
+                    </div>
+                    <InputError message={errors.guru_ids} />
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (kelola = null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" disabled={processing} data-test="simpan-pengampu">
+                            Simpan pengampu
+                        </Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
+        </DialogContent>
+    </Dialog>
+{/if}
 
 {#if hapus}
     <Dialog

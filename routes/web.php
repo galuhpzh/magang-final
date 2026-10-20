@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('mata-pelajaran', [MataPelajaranController::class, 'store'])->name('mata-pelajaran.store');
     Route::put('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'update'])->name('mata-pelajaran.update');
     Route::delete('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'destroy'])->name('mata-pelajaran.destroy');
+    Route::patch('mata-pelajaran/{mapel}/pengampu', [MataPelajaranController::class, 'syncPengampu'])->name('mata-pelajaran.pengampu');
 });
 
 require __DIR__.'/settings.php';
