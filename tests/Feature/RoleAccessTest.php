@@ -22,12 +22,14 @@ test('guru can access own page and is denied other role pages', function () {
     $this->actingAs($user)->get('/guru/scan')->assertOk();
     $this->actingAs($user)->get('/siswa/absen')->assertForbidden();
     $this->actingAs($user)->get('/admin/pengguna')->assertForbidden();
+    $this->actingAs($user)->get('/admin/kelas')->assertForbidden();
 });
 
 test('admin can access admin page and is denied other role pages', function () {
     $user = User::factory()->admin()->create();
 
     $this->actingAs($user)->get('/admin/pengguna')->assertOk();
+    $this->actingAs($user)->get('/admin/kelas')->assertOk();
     $this->actingAs($user)->get('/siswa/absen')->assertForbidden();
     $this->actingAs($user)->get('/guru/scan')->assertForbidden();
 });

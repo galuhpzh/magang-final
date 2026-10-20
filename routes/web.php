@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\JurusanController;
+use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\PenggunaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,15 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::put('pengguna/{user}', [PenggunaController::class, 'update'])->name('pengguna.update');
     Route::patch('pengguna/{user}/aktif', [PenggunaController::class, 'toggleActive'])->name('pengguna.toggle-active');
     Route::patch('pengguna/{user}/reset-password', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password');
+
+    Route::get('kelas', [KelasController::class, 'index'])->name('kelas');
+    Route::post('kelas', [KelasController::class, 'store'])->name('kelas.store');
+    Route::put('kelas/{kelas}', [KelasController::class, 'update'])->name('kelas.update');
+    Route::delete('kelas/{kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
+
+    Route::post('jurusan', [JurusanController::class, 'store'])->name('jurusan.store');
+    Route::put('jurusan/{jurusan}', [JurusanController::class, 'update'])->name('jurusan.update');
+    Route::delete('jurusan/{jurusan}', [JurusanController::class, 'destroy'])->name('jurusan.destroy');
 });
 
 require __DIR__.'/settings.php';
