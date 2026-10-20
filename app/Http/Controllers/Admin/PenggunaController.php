@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ResetPasswordRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -129,6 +131,21 @@ class PenggunaController extends Controller
             'type' => 'success',
             'message' => 'Pengguna berhasil '.($user->is_active ? 'diaktifkan' : 'dinonaktifkan').'.',
         ]);
+
+        return back();
+    }
+
+    /**
+     * Reset kata sandi pengguna (manual atau hasil generate di frontend) — Phase 2a.
+     * password_changed_at ikut diperbarui agar pengingat ganti sandi tidak muncul.
+     */
+    public function resetPassword(ResetPasswordRequest $request, User $user): RedirectResponse
+    {
+        $user->password = $request->validated()['password'];
+        $user->password_changed_at = Carbon::now();
+        $user->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Kata sandi pengguna berhasil direset.']);
 
         return back();
     }

@@ -23,6 +23,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::put('pengguna/{user}', [PenggunaController::class, 'update'])->name('pengguna.update');
     Route::patch('pengguna/{user}/aktif', [PenggunaController::class, 'toggleActive'])->name('pengguna.toggle-active');
+    Route::patch('pengguna/{user}/reset-password', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password');
 });
 
 require __DIR__.'/settings.php';

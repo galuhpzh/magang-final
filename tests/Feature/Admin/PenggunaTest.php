@@ -215,3 +215,32 @@ test('admin tidak bisa menonaktifkan akunnya sendiri', function () {
 
     expect($admin->fresh()->is_active)->toBeTrue();
 });
+
+test('admin dapat mereset password siswa dan siswa bisa login dengan sandi baru', function () {
+    $admin = User::factory()->admin()->create();
+    $siswa = User::factory()->siswa()->create(['password_changed_at' => null]);
+
+    $this->actingAs($admin)->patch("/admin/pengguna/{$siswa->id}/reset-password", [
+        'password' => 'SandiBaru123',
+        'password_confirmation' => 'SandiBaru123',
+    ])->assertRedirect();
+
+    auth()->logout();
+
+    $this->post(route('login'), [
+        'login' => $siswa->nis,
+        'password' => 'SandiBaru123',
+    ])->assertRedirect(route('dashboard', absolute: false));
+
+    expect($siswa->fresh()->password_changed_at)->not->toBeNull();
+});
+
+test('reset password gagal tanpa konfirmasi yang cocok', function () {
+    $admin = User::factory()->admin()->create();
+    $siswa = User::factory()->siswa()->create();
+
+    $this->actingAs($admin)->patch("/admin/pengguna/{$siswa->id}/reset-password", [
+        'password' => 'SandiBaru123',
+        'password_confirmation' => 'Salah',
+    ])->assertSessionHasErrors('password');
+});

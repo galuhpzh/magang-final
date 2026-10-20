@@ -15,6 +15,7 @@
     import { Form, router } from '@inertiajs/svelte';
     import Check from '@lucide/svelte/icons/check';
     import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+    import KeyRound from '@lucide/svelte/icons/key-round';
     import Pencil from '@lucide/svelte/icons/pencil';
     import Plus from '@lucide/svelte/icons/plus';
     import School from '@lucide/svelte/icons/school';
@@ -80,6 +81,8 @@
     let dialogTambah = $state(false);
     let editing = $state<Pengguna | null>(null);
     let konfirmasi = $state<Pengguna | null>(null);
+    let resetTarget = $state<Pengguna | null>(null);
+    let resetSandi = $state('');
     let waliKelas = $state(false);
 
     $effect.pre(() => {
@@ -125,6 +128,23 @@
                 konfirmasi = null;
             },
         });
+    }
+
+    function bukaReset(item: Pengguna) {
+        resetSandi = '';
+        resetTarget = item;
+    }
+
+    /**
+     * Kata sandi acak untuk tombol generate — mengisi kolom, bukan langsung menyimpan.
+     */
+    function buatSandiAcak(): string {
+        const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+        const panjang = 12;
+        const acak = new Uint32Array(panjang);
+        crypto.getRandomValues(acak);
+
+        return Array.from(acak, (nilai) => charset[nilai % charset.length]).join('');
     }
 </script>
 
@@ -289,6 +309,16 @@
                                         <Pencil class="size-4" />
                                         Edit
                                     </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onclick={() => bukaReset(penggunaItem)}
+                                        data-test="reset-pengguna"
+                                    >
+                                        <KeyRound class="size-4" />
+                                        Reset Sandi
+                                    </Button>
                                     {#if penggunaItem.id !== user?.id}
                                         <Button
                                             type="button"
@@ -373,6 +403,15 @@
                         >
                             <Pencil class="size-4" />
                             Edit
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onclick={() => bukaReset(penggunaItem)}
+                        >
+                            <KeyRound class="size-4" />
+                            Reset Sandi
                         </Button>
                         {#if penggunaItem.id !== user?.id}
                             <Button
@@ -593,6 +632,78 @@
                     {konfirmasi.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                 </Button>
             </DialogFooter>
+        </DialogContent>
+    </Dialog>
+{/if}
+
+{#if resetTarget}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                resetTarget = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = resetTarget}
+            <Form
+                {...PenggunaController.resetPassword.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (resetTarget = null)}
+                resetOnSuccess
+            >
+                {#snippet children({ errors, processing })}
+                    <DialogTitle>Reset kata sandi</DialogTitle>
+                    <DialogDescription>
+                        {item.name} akan login dengan kata sandi baru. Kata sandi lama tidak
+                        berlaku lagi.
+                    </DialogDescription>
+                    <div class="grid gap-2">
+                        <Label for="reset-sandi">Kata sandi baru</Label>
+                        <PasswordInput
+                            id="reset-sandi"
+                            name="password"
+                            required
+                            value={resetSandi}
+                            oninput={(event) =>
+                                (resetSandi = event.currentTarget.value)}
+                            placeholder="Kata sandi baru"
+                        />
+                        <InputError message={errors.password} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="reset-sandi-confirm">Ulangi kata sandi baru</Label>
+                        <PasswordInput
+                            id="reset-sandi-confirm"
+                            name="password_confirmation"
+                            required
+                            value={resetSandi}
+                            oninput={(event) =>
+                                (resetSandi = event.currentTarget.value)}
+                            placeholder="Ulangi kata sandi baru"
+                        />
+                    </div>
+                    <div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onclick={() => (resetSandi = buatSandiAcak())}
+                            data-test="generate-sandi"
+                        >
+                            <KeyRound class="size-4" />
+                            Generate acak
+                        </Button>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (resetTarget = null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" disabled={processing}>Simpan kata sandi</Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
         </DialogContent>
     </Dialog>
 {/if}
