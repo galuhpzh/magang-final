@@ -1,8 +1,9 @@
+import BookOpen from '@lucide/svelte/icons/book-open';
 import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 import Layers from '@lucide/svelte/icons/layers';
 import ScanLine from '@lucide/svelte/icons/scan-line';
 import Users from '@lucide/svelte/icons/users';
-import { kelas, pengguna } from '@/routes/admin';
+import { kelas, mataPelajaran, pengguna } from '@/routes/admin';
 import { scan } from '@/routes/guru';
 import { absen } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
@@ -46,6 +47,11 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     title: 'Kelas',
                     href: kelas(),
                     icon: Layers,
+                },
+                {
+                    title: 'Mata Pelajaran',
+                    href: mataPelajaran(),
+                    icon: BookOpen,
                 },
             ];
         default:
