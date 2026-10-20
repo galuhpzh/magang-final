@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PenggunaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,8 +18,8 @@ Route::middleware(['auth', 'role:guru'])->group(function () {
     Route::inertia('guru/scan', 'guru/Scan')->name('guru.scan');
 });
 
-Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
-    Route::inertia('admin/pengguna', 'admin/Pengguna')->name('admin.pengguna');
+Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('pengguna', [PenggunaController::class, 'index'])->name('pengguna');
 });
 
 require __DIR__.'/settings.php';
