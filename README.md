@@ -8,7 +8,7 @@ Stack: **Laravel 13 + Inertia + Svelte 5 + Tailwind CSS 4** (satu aplikasi), dat
 
 - **XAMPP** dengan modul **Apache** dan **MySQL** aktif
 - **PHP 8.3+** (dikembangkan dengan PHP 8.5) beserta ekstensi yang dibutuhkan Laravel (`pdo_mysql`, `mbstring`, `openssl`, `dom`, `fileinfo`)
-- **Node.js 20+** dan **npm**
+- **Node.js 20+** dan **pnpm 12.14** (dev tools memakai vite-plus; npm tidak lagi dipakai untuk dependensi frontend)
 - **Composer 2**
 
 ## Setup
@@ -56,7 +56,7 @@ mysql -u root -e "CREATE DATABASE siakad_absensi CHARACTER SET utf8mb4 COLLATE u
 ### 5. Dependensi frontend
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 6. Migrasi + data awal
@@ -79,13 +79,13 @@ Aturannya bisa juga dijalankan terpisah:
 
 ```bash
 php artisan serve   # http://localhost:8000
-npm run dev         # dev server Vite
+pnpm run dev        # dev server Vite
 ```
 
 Bangun aset untuk mode demo/produksi lokal:
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 ## Akses dari HP (jaringan lokal)
@@ -94,7 +94,7 @@ Agar HP bisa membuka aplikasi, jalankan server pada `0.0.0.0` dan akses lewat IP
 
 ```bash
 php artisan serve --host=0.0.0.0
-npm run dev -- --host     # agar aset Vite juga terakses dari IP lokal
+pnpm run dev -- --host    # agar aset Vite juga terakses dari IP lokal
 ```
 
 Cari IP komputer (`ipconfig` di Windows / `ip a` di Linux), lalu buka dari HP: `http://192.168.x.x:8000`.
@@ -147,9 +147,9 @@ php artisan migrate:fresh --seed
 php artisan test        # Pest (SQLite in-memory, bukan MySQL)
 composer lint:check     # Pint (gaya PHP)
 composer types:check    # PHPStan/Larastan
-npm run check           # lint + format (vite-plus)
-npm run types:check     # svelte-check
-npm run build
+pnpm run check           # lint + format (vite-plus)
+pnpm run types:check     # svelte-check
+pnpm run build
 ```
 
 Dokumen acuan pengembangan: `ISSUE.md` (urutan fase), `DESIGN.md` (sistem desain), `PRD.md` (produk & model data) — ketiganya sengaja tidak masuk repo.
