@@ -12,18 +12,35 @@
 </script>
 
 <script lang="ts">
-    import { router } from '@inertiajs/svelte';
+    import { Form, router } from '@inertiajs/svelte';
     import Check from '@lucide/svelte/icons/check';
     import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+    import Pencil from '@lucide/svelte/icons/pencil';
+    import Plus from '@lucide/svelte/icons/plus';
     import School from '@lucide/svelte/icons/school';
     import Search from '@lucide/svelte/icons/search';
+    import ShieldCheck from '@lucide/svelte/icons/shield-check';
+    import UserCheck from '@lucide/svelte/icons/user-check';
     import UserRound from '@lucide/svelte/icons/user-round';
+    import UserX from '@lucide/svelte/icons/user-x';
     import X from '@lucide/svelte/icons/x';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import Heading from '@/components/Heading.svelte';
+    import InputError from '@/components/InputError.svelte';
+    import PasswordInput from '@/components/PasswordInput.svelte';
     import { Button } from '@/components/ui/button';
+    import { Checkbox } from '@/components/ui/checkbox';
+    import {
+        Dialog,
+        DialogContent,
+        DialogDescription,
+        DialogFooter,
+        DialogTitle,
+    } from '@/components/ui/dialog';
     import { Input } from '@/components/ui/input';
+    import { Label } from '@/components/ui/label';
+    import PenggunaController from '@/actions/App/Http/Controllers/Admin/PenggunaController';
     import { pengguna as penggunaUrl } from '@/routes/admin';
 
     type Pengguna = {
@@ -50,14 +67,20 @@
         tab,
         filters,
         pengguna,
+        user,
     }: {
         tab: 'siswa' | 'guru';
         filters: { q: string; status: string };
         pengguna: HalamanPengguna;
+        user?: { id: number } | null;
     } = $props();
 
     let q = $state('');
     let status = $state('semua');
+    let dialogTambah = $state(false);
+    let editing = $state<Pengguna | null>(null);
+    let konfirmasi = $state<Pengguna | null>(null);
+    let waliKelas = $state(false);
 
     $effect.pre(() => {
         q = filters.q;
@@ -84,6 +107,25 @@
             { preserveScroll: true },
         );
     }
+
+    function bukaTambah() {
+        waliKelas = false;
+        dialogTambah = true;
+    }
+
+    function bukaEdit(item: Pengguna) {
+        waliKelas = item.is_wali_kelas;
+        editing = item;
+    }
+
+    function ubahStatus(item: Pengguna) {
+        router.patch(PenggunaController.toggleActive.url(item.id), {}, {
+            preserveScroll: true,
+            onSuccess: () => {
+                konfirmasi = null;
+            },
+        });
+    }
 </script>
 
 <AppHead title="Pengguna" />
@@ -91,13 +133,19 @@
 <h1 class="sr-only">Pengguna</h1>
 
 <div class="space-y-4">
-    <Heading
-        variant="small"
-        title="Data Pengguna"
-        description={tab === 'siswa'
-            ? 'Daftar siswa beserta kelas dan status aktif'
-            : 'Daftar guru beserta mata pelajaran yang diampu'}
-    />
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <Heading
+            variant="small"
+            title="Data Pengguna"
+            description={tab === 'siswa'
+                ? 'Daftar siswa beserta kelas dan status aktif'
+                : 'Daftar guru beserta mata pelajaran yang diampu'}
+        />
+        <Button type="button" class="w-full sm:w-auto" onclick={bukaTambah} data-test="tambah-pengguna">
+            <Plus class="size-4" />
+            Tambah {tab === 'siswa' ? 'Siswa' : 'Guru'}
+        </Button>
+    </div>
 
     <div
         class="inline-flex w-full gap-1 rounded-lg border bg-card p-1 sm:w-auto"
@@ -185,6 +233,7 @@
                             {tab === 'siswa' ? 'Kelas' : 'Mapel diampu'}
                         </th>
                         <th class="px-4 py-3 font-medium">Status</th>
+                        <th class="px-4 py-3 font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y">
@@ -227,6 +276,37 @@
                                         Nonaktif
                                     </span>
                                 {/if}
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-1">
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onclick={() => bukaEdit(penggunaItem)}
+                                        data-test="edit-pengguna"
+                                    >
+                                        <Pencil class="size-4" />
+                                        Edit
+                                    </Button>
+                                    {#if penggunaItem.id !== user?.id}
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onclick={() => (konfirmasi = penggunaItem)}
+                                            data-test="toggle-pengguna"
+                                        >
+                                            {#if penggunaItem.is_active}
+                                                <UserX class="size-4" />
+                                                Nonaktifkan
+                                            {:else}
+                                                <UserCheck class="size-4" />
+                                                Aktifkan
+                                            {/if}
+                                        </Button>
+                                    {/if}
+                                </div>
                             </td>
                         </tr>
                     {/each}
@@ -284,6 +364,33 @@
                                 : (penggunaItem.mapel_diampu.join(', ') || '—')}
                         </dd>
                     </dl>
+                    <div class="flex flex-wrap gap-1 border-t pt-2">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onclick={() => bukaEdit(penggunaItem)}
+                        >
+                            <Pencil class="size-4" />
+                            Edit
+                        </Button>
+                        {#if penggunaItem.id !== user?.id}
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onclick={() => (konfirmasi = penggunaItem)}
+                            >
+                                {#if penggunaItem.is_active}
+                                    <UserX class="size-4" />
+                                    Nonaktifkan
+                                {:else}
+                                    <UserCheck class="size-4" />
+                                    Aktifkan
+                                {/if}
+                            </Button>
+                        {/if}
+                    </div>
                 </div>
             {/each}
         </div>
@@ -317,3 +424,175 @@
         {/if}
     {/if}
 </div>
+
+<Dialog bind:open={dialogTambah}>
+    <DialogContent>
+        <Form
+            {...PenggunaController.store.form()}
+            options={{ preserveScroll: true }}
+            onSuccess={() => (dialogTambah = false)}
+            resetOnSuccess
+        >
+            {#snippet children({ errors, processing })}
+                <DialogTitle>Tambah {tab === 'siswa' ? 'Siswa' : 'Guru'}</DialogTitle>
+                <DialogDescription>
+                    Isi data {tab === 'siswa' ? 'siswa' : 'guru'} baru beserta kata sandi
+                    awalnya
+                </DialogDescription>
+                <input type="hidden" name="role" value={tab} />
+                <div class="grid gap-2">
+                    <Label for="tambah-nama">Nama lengkap</Label>
+                    <Input id="tambah-nama" name="name" required placeholder="Nama lengkap" />
+                    <InputError message={errors.name} />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="tambah-identitas">{tab === 'siswa' ? 'NIS' : 'NIP'}</Label>
+                    <Input
+                        id="tambah-identitas"
+                        name={tab === 'siswa' ? 'nis' : 'nip'}
+                        required
+                        inputmode="numeric"
+                        placeholder={tab === 'siswa' ? 'NIS' : 'NIP'}
+                    />
+                    <InputError message={tab === 'siswa' ? errors.nis : errors.nip} />
+                </div>
+                {#if tab === 'guru'}
+                    <Label class="flex items-center gap-3">
+                        <Checkbox bind:checked={waliKelas} id="tambah-wali" />
+                        <span>Tandai sebagai wali kelas</span>
+                    </Label>
+                    {#if waliKelas}
+                        <input type="hidden" name="is_wali_kelas" value="1" />
+                    {/if}
+                {/if}
+                <div class="grid gap-2">
+                    <Label for="tambah-password">Kata sandi awal</Label>
+                    <PasswordInput
+                        id="tambah-password"
+                        name="password"
+                        required
+                        placeholder="Kata sandi awal"
+                    />
+                    <InputError message={errors.password} />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="tambah-password-confirm">Ulangi kata sandi</Label>
+                    <PasswordInput
+                        id="tambah-password-confirm"
+                        name="password_confirmation"
+                        required
+                        placeholder="Ulangi kata sandi"
+                    />
+                </div>
+                <DialogFooter>
+                    <Button type="button" variant="outline" onclick={() => (dialogTambah = false)}>
+                        Batal
+                    </Button>
+                    <Button type="submit" disabled={processing}>Simpan</Button>
+                </DialogFooter>
+            {/snippet}
+        </Form>
+    </DialogContent>
+</Dialog>
+
+{#if editing}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                editing = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = editing}
+            <Form
+                {...PenggunaController.update.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (editing = null)}
+            >
+                {#snippet children({ errors, processing })}
+                    <DialogTitle>Edit {item.name}</DialogTitle>
+                    <DialogDescription>
+                        Perbarui nama, {item.nis ? 'NIS' : 'NIP'}, dan status wali kelas
+                    </DialogDescription>
+                    <div class="grid gap-2">
+                        <Label for="edit-nama">Nama lengkap</Label>
+                        <Input
+                            id="edit-nama"
+                            name="name"
+                            required
+                            value={item.name}
+                            placeholder="Nama lengkap"
+                        />
+                        <InputError message={errors.name} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="edit-identitas">{item.nis ? 'NIS' : 'NIP'}</Label>
+                        <Input
+                            id="edit-identitas"
+                            name={item.nis ? 'nis' : 'nip'}
+                            required
+                            inputmode="numeric"
+                            value={item.nis ?? item.nip ?? ''}
+                            placeholder={item.nis ? 'NIS' : 'NIP'}
+                        />
+                        <InputError message={item.nis ? errors.nis : errors.nip} />
+                    </div>
+                    {#if !item.nis}
+                        <Label class="flex items-center gap-3">
+                            <Checkbox bind:checked={waliKelas} id="edit-wali" />
+                            <span>Tandai sebagai wali kelas</span>
+                        </Label>
+                        {#if waliKelas}
+                            <input type="hidden" name="is_wali_kelas" value="1" />
+                        {/if}
+                    {/if}
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (editing = null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" disabled={processing}>Simpan</Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
+        </DialogContent>
+    </Dialog>
+{/if}
+
+{#if konfirmasi}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                konfirmasi = null;
+            }
+        }}
+    >
+        <DialogContent>
+            <DialogTitle>
+                {konfirmasi.is_active ? 'Nonaktifkan' : 'Aktifkan'} pengguna
+            </DialogTitle>
+            <DialogDescription>
+                {#if konfirmasi.is_active}
+                    {konfirmasi.name} tidak bisa login sampai diaktifkan kembali. Riwayat
+                    absensi tetap tersimpan.
+                {:else}
+                    {konfirmasi.name} akan bisa login kembali.
+                {/if}
+            </DialogDescription>
+            <DialogFooter>
+                <Button type="button" variant="outline" onclick={() => (konfirmasi = null)}>
+                    Batal
+                </Button>
+                <Button
+                    type="button"
+                    data-test="konfirmasi-toggle"
+                    onclick={() => konfirmasi && ubahStatus(konfirmasi)}
+                >
+                    {konfirmasi.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+{/if}

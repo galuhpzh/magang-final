@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -59,6 +62,75 @@ class PenggunaController extends Controller
                     : collect(),
             ]),
         ]);
+    }
+
+    /**
+     * Tambah siswa/guru baru (validasi NIS/NIP duplikat lewat request) — Phase 2a.
+     */
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $role = Role::from($data['role']);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'role' => $role,
+            'nis' => $data['nis'] ?? null,
+            'nip' => $data['nip'] ?? null,
+            'password' => $data['password'],
+            'is_wali_kelas' => $role === Role::Guru && (bool) ($data['is_wali_kelas'] ?? false),
+            'is_active' => true,
+        ]);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => ($role === Role::Siswa ? 'Siswa' : 'Guru').' berhasil ditambahkan.',
+        ]);
+
+        return back();
+    }
+
+    /**
+     * Edit nama, NIS/NIP, dan status wali kelas guru — Phase 2a.
+     */
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $user->name = $data['name'];
+        $user->nis = $data['nis'] ?? null;
+        $user->nip = $data['nip'] ?? null;
+
+        if ($user->role === Role::Guru) {
+            $user->is_wali_kelas = (bool) ($data['is_wali_kelas'] ?? false);
+        }
+
+        $user->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Data pengguna berhasil diperbarui.']);
+
+        return back();
+    }
+
+    /**
+     * Nonaktifkan/aktifkan pengguna (riwayat absensi tetap tersimpan) — Phase 2a.
+     * Akun sendiri tidak bisa dinonaktifkan agar admin tidak terkunci.
+     */
+    public function toggleActive(Request $request, User $user): RedirectResponse
+    {
+        if ($user->is($request->user())) {
+            return back()->withErrors(['aktivasi' => 'Anda tidak bisa menonaktifkan akun sendiri.']);
+        }
+
+        $user->is_active = ! $user->is_active;
+        $user->save();
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Pengguna berhasil '.($user->is_active ? 'diaktifkan' : 'dinonaktifkan').'.',
+        ]);
+
+        return back();
     }
 
     /**
