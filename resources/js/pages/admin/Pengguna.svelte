@@ -121,15 +121,6 @@
         editing = item;
     }
 
-    function ubahStatus(item: Pengguna) {
-        router.patch(PenggunaController.toggleActive.url(item.id), {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                konfirmasi = null;
-            },
-        });
-    }
-
     function bukaReset(item: Pengguna) {
         resetSandi = '';
         resetTarget = item;
@@ -609,29 +600,35 @@
         }}
     >
         <DialogContent>
-            <DialogTitle>
-                {konfirmasi.is_active ? 'Nonaktifkan' : 'Aktifkan'} pengguna
-            </DialogTitle>
-            <DialogDescription>
-                {#if konfirmasi.is_active}
-                    {konfirmasi.name} tidak bisa login sampai diaktifkan kembali. Riwayat
-                    absensi tetap tersimpan.
-                {:else}
-                    {konfirmasi.name} akan bisa login kembali.
-                {/if}
-            </DialogDescription>
-            <DialogFooter>
-                <Button type="button" variant="outline" onclick={() => (konfirmasi = null)}>
-                    Batal
-                </Button>
-                <Button
-                    type="button"
-                    data-test="konfirmasi-toggle"
-                    onclick={() => konfirmasi && ubahStatus(konfirmasi)}
-                >
-                    {konfirmasi.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                </Button>
-            </DialogFooter>
+            {@const item = konfirmasi}
+            <Form
+                {...PenggunaController.toggleActive.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (konfirmasi = null)}
+            >
+                {#snippet children({ errors, processing })}
+                    <DialogTitle>
+                        {item.is_active ? 'Nonaktifkan' : 'Aktifkan'} pengguna
+                    </DialogTitle>
+                    <DialogDescription>
+                        {#if item.is_active}
+                            {item.name} tidak bisa login sampai diaktifkan kembali. Riwayat
+                            absensi tetap tersimpan.
+                        {:else}
+                            {item.name} akan bisa login kembali.
+                        {/if}
+                    </DialogDescription>
+                    <InputError message={errors.aktivasi} />
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (konfirmasi = null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" disabled={processing} data-test="konfirmasi-toggle">
+                            {item.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                        </Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
         </DialogContent>
     </Dialog>
 {/if}

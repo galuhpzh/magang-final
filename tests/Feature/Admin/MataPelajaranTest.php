@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JadwalPelajaran;
 use App\Models\MataPelajaran;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -73,6 +74,18 @@ test('mata pelajaran tanpa jadwal dapat dihapus beserta penugasan pengampu', fun
     $this->assertDatabaseMissing('guru_mapel', ['mapel_id' => $mapel->id]);
 });
 
+test('mata pelajaran yang masih dipakai jadwal tidak bisa dihapus', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create();
+    JadwalPelajaran::factory()->create(['mapel_id' => $mapel->id]);
+
+    $this->actingAs($admin)
+        ->delete("/admin/mata-pelajaran/{$mapel->id}")
+        ->assertSessionHasErrors('hapus');
+
+    $this->assertDatabaseHas('mata_pelajaran', ['id' => $mapel->id]);
+});
+
 test('admin mengatur guru pengampu dengan multi-select', function () {
     $admin = User::factory()->admin()->create();
     $guruLama = User::factory()->guru()->create();
@@ -91,6 +104,47 @@ test('admin mengatur guru pengampu dengan multi-select', function () {
     $this->assertDatabaseHas('guru_mapel', [
         'mapel_id' => $mapel->id,
         'guru_id' => $guruBaru->id,
+    ]);
+});
+
+test('pengampu yang masih memiliki jadwal pada mapel tersebut tidak bisa dicabut', function () {
+    $admin = User::factory()->admin()->create();
+    $guru = User::factory()->guru()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $mapel->pengampu()->attach($guru->id);
+    JadwalPelajaran::factory()->create([
+        'mapel_id' => $mapel->id,
+        'guru_id' => $guru->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->patch("/admin/mata-pelajaran/{$mapel->id}/pengampu", ['guru_ids' => []])
+        ->assertSessionHasErrors('guru_ids');
+
+    $this->assertDatabaseHas('guru_mapel', [
+        'mapel_id' => $mapel->id,
+        'guru_id' => $guru->id,
+    ]);
+});
+
+test('pengampu dengan jadwal di mapel lain tetap boleh dicabut', function () {
+    $admin = User::factory()->admin()->create();
+    $guru = User::factory()->guru()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $mapelLain = MataPelajaran::factory()->create();
+    $mapel->pengampu()->attach($guru->id);
+    JadwalPelajaran::factory()->create([
+        'mapel_id' => $mapelLain->id,
+        'guru_id' => $guru->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->patch("/admin/mata-pelajaran/{$mapel->id}/pengampu", ['guru_ids' => []])
+        ->assertRedirect(route('admin.mata-pelajaran'));
+
+    $this->assertDatabaseMissing('guru_mapel', [
+        'mapel_id' => $mapel->id,
+        'guru_id' => $guru->id,
     ]);
 });
 

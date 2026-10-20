@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JadwalPelajaran;
 use App\Models\Kelas;
 use App\Models\KelasSiswa;
 use App\Models\MataPelajaran;
@@ -243,4 +244,16 @@ test('reset password gagal tanpa konfirmasi yang cocok', function () {
         'password' => 'SandiBaru123',
         'password_confirmation' => 'Salah',
     ])->assertSessionHasErrors('password');
+});
+
+test('guru yang masih memiliki jadwal tidak bisa dinonaktifkan', function () {
+    $admin = User::factory()->admin()->create();
+    $guru = User::factory()->guru()->create();
+    JadwalPelajaran::factory()->create(['guru_id' => $guru->id]);
+
+    $this->actingAs($admin)
+        ->patch(route('admin.pengguna.toggle-active', $guru))
+        ->assertSessionHasErrors('aktivasi');
+
+    expect($guru->refresh()->is_active)->toBeTrue();
 });

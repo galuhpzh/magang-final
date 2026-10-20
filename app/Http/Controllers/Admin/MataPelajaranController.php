@@ -7,11 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMataPelajaranRequest;
 use App\Http\Requests\Admin\SyncPengampuRequest;
 use App\Http\Requests\Admin\UpdateMataPelajaranRequest;
+use App\Models\JadwalPelajaran;
 use App\Models\MataPelajaran;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -91,6 +93,12 @@ class MataPelajaranController extends Controller
      */
     public function destroy(MataPelajaran $mapel): RedirectResponse
     {
+        if ($mapel->jadwal()->exists()) {
+            return back()->withErrors([
+                'hapus' => 'Mata pelajaran masih dipakai jadwal pelajaran. Hapus atau ubah jadwalnya terlebih dahulu.',
+            ]);
+        }
+
         DB::transaction(function () use ($mapel): void {
             $mapel->penugasan()->delete();
             $mapel->delete();
@@ -108,6 +116,24 @@ class MataPelajaranController extends Controller
     public function syncPengampu(SyncPengampuRequest $request, MataPelajaran $mapel): RedirectResponse
     {
         $baru = array_values(array_unique(array_map('intval', $request->validated()['guru_ids'] ?? [])));
+        $lama = $mapel->pengampu()->pluck('users.id')->all();
+        $terlepas = array_values(array_diff($lama, $baru));
+
+        if ($terlepas !== []) {
+            $berjadwal = JadwalPelajaran::query()
+                ->with('guru:id,name')
+                ->where('mapel_id', $mapel->id)
+                ->whereIn('guru_id', $terlepas)
+                ->get();
+
+            if ($berjadwal->isNotEmpty()) {
+                $daftarNama = $berjadwal->pluck('guru.name')->implode(', ');
+
+                throw ValidationException::withMessages([
+                    'guru_ids' => "Guru berikut masih memiliki jadwal {$mapel->nama} dan tidak bisa dicabut sebagai pengampu: {$daftarNama}. Hapus atau ubah jadwalnya dulu.",
+                ]);
+            }
+        }
 
         DB::transaction(function () use ($mapel, $baru): void {
             $mapel->pengampu()->sync($baru);
