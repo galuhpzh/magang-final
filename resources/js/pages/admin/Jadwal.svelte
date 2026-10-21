@@ -357,6 +357,7 @@
                         <InputError message={errors.jam_selesai} />
                     </div>
                 </div>
+                <InputError message={errors.bentrok} />
                 <DialogFooter>
                     <Button type="button" variant="outline" onclick={() => (dialogTambah = false)}>
                         Batal
@@ -461,6 +462,7 @@
                             <InputError message={errors.jam_selesai} />
                         </div>
                     </div>
+                    <InputError message={errors.bentrok} />
                     <DialogFooter class="flex-col gap-2 sm:flex-row">
                         <Button
                             type="button"

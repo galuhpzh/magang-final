@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\Hari;
 use App\Enums\Role;
 use App\Models\JadwalPelajaran;
+use App\Services\JadwalService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,8 @@ class StoreJadwalRequest extends FormRequest
 
     /**
      * Validasi bisnis: guru harus pengampu mapel, jam selesai setelah
-     * jam mulai, dan kelas belum punya jadwal pada jam mulai yang sama.
+     * jam mulai, kelas belum punya jadwal pada jam mulai yang sama,
+     * lalu cek bentrok jadwal kelas & guru lewat JadwalService.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -97,6 +99,24 @@ class StoreJadwalRequest extends FormRequest
                         'jam_mulai',
                         'Kelas tersebut sudah memiliki jadwal pada jam mulai yang sama.',
                     );
+                }
+            },
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $service = app(JadwalService::class);
+                $bentrok = $service->cariBentrok([
+                    'kelas_id' => (int) $this->input('kelas_id'),
+                    'guru_id' => (int) $this->input('guru_id'),
+                    'hari' => (string) $this->input('hari'),
+                    'jam_mulai' => (string) $this->input('jam_mulai'),
+                    'jam_selesai' => (string) $this->input('jam_selesai'),
+                ]);
+
+                if ($bentrok !== []) {
+                    $validator->errors()->add('bentrok', $service->susunPesanBentrok($bentrok));
                 }
             },
         ];
