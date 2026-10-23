@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Holiday;
 use App\Models\Kelas;
 use App\Models\PengaturanSekolah;
 use App\Models\User;
@@ -98,4 +99,67 @@ test('jam kelas harus diisi keduanya atau kosong keduanya', function () {
             'jam_pulang_default' => '',
         ])
         ->assertSessionHasErrors('jam_masuk_default');
+});
+
+test('admin menambah hari libur sekolah', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/libur', [
+            'tanggal' => '2026-12-25',
+            'keterangan' => 'Hari Raya',
+        ])
+        ->assertRedirect('/admin/operasional?tab=libur');
+
+    $this->assertDatabaseHas('holidays', [
+        'tanggal' => '2026-12-25',
+        'keterangan' => 'Hari Raya',
+    ]);
+});
+
+test('admin melihat daftar hari libur di halaman operasional', function () {
+    $admin = User::factory()->admin()->create();
+    Holiday::create(['tanggal' => '2026-12-25', 'keterangan' => 'Hari Raya']);
+
+    $this->actingAs($admin)
+        ->get('/admin/operasional?tab=libur')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/Operasional')
+            ->where('tab', 'libur')
+            ->has('libur', 1)
+            ->where('libur.0.tanggal', '2026-12-25')
+            ->where('libur.0.keterangan', 'Hari Raya')
+        );
+});
+
+test('tanggal hari libur yang sama tidak dapat didaftarkan dua kali', function () {
+    $admin = User::factory()->admin()->create();
+    Holiday::create(['tanggal' => '2026-12-25', 'keterangan' => 'Hari Raya']);
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/libur', [
+            'tanggal' => '2026-12-25',
+            'keterangan' => 'Hari Raya lagi',
+        ])
+        ->assertSessionHasErrors('tanggal');
+});
+
+test('admin menghapus hari libur', function () {
+    $admin = User::factory()->admin()->create();
+    $libur = Holiday::create(['tanggal' => '2026-12-25', 'keterangan' => 'Hari Raya']);
+
+    $this->actingAs($admin)
+        ->delete("/admin/operasional/libur/{$libur->id}")
+        ->assertRedirect('/admin/operasional?tab=libur');
+
+    $this->assertDatabaseMissing('holidays', ['id' => $libur->id]);
+});
+
+test('tanggal dan keterangan hari libur wajib diisi', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/libur', ['tanggal' => '', 'keterangan' => ''])
+        ->assertSessionHasErrors(['tanggal', 'keterangan']);
 });
