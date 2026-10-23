@@ -211,3 +211,160 @@ test('edit slot tetap boleh mempertahankan jam mulainya sendiri', function () {
         'jam_selesai' => '08:30:00',
     ]);
 });
+
+test('slot baru bentrok dengan jadwal kelas pada jam beririsan', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create(['nama' => 'Matematika']);
+    $guru = User::factory()->guru()->create();
+    $guru->mataPelajaranDiampu()->attach($mapel->id);
+    $kelas = Kelas::factory()->create();
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => $kelas->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:00:00',
+        'jam_selesai' => '07:45:00',
+        'mapel_id' => $mapel->id,
+        'guru_id' => User::factory()->guru()->create()->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->post('/admin/jadwal', [
+            'kelas_id' => $kelas->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'hari' => 'senin',
+            'jam_mulai' => '07:30',
+            'jam_selesai' => '08:10',
+        ])
+        ->assertSessionHasErrors('bentrok');
+
+    $pesan = session('errors')->first('bentrok');
+    expect($pesan)->toContain('Bentrok dengan jadwal kelas')
+        ->and($pesan)->toContain('Matematika');
+});
+
+test('slot baru bentrok dengan jadwal guru di kelas lain', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $guru = User::factory()->guru()->create(['name' => 'Pak Budi']);
+    $guru->mataPelajaranDiampu()->attach($mapel->id);
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => Kelas::factory()->create()->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:00:00',
+        'jam_selesai' => '07:45:00',
+        'guru_id' => $guru->id,
+        'mapel_id' => $mapel->id,
+    ]);
+    $kelasBaru = Kelas::factory()->create();
+
+    $this->actingAs($admin)
+        ->post('/admin/jadwal', [
+            'kelas_id' => $kelasBaru->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'hari' => 'senin',
+            'jam_mulai' => '07:30',
+            'jam_selesai' => '08:10',
+        ])
+        ->assertSessionHasErrors('bentrok');
+
+    $pesan = session('errors')->first('bentrok');
+    expect($pesan)->toContain('Bentrok dengan jadwal guru Pak Budi');
+});
+
+test('slot yang jamnya berurutan tidak dianggap bentrok', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $guru = User::factory()->guru()->create();
+    $guru->mataPelajaranDiampu()->attach($mapel->id);
+    $kelas = Kelas::factory()->create();
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => $kelas->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:00:00',
+        'jam_selesai' => '07:45:00',
+        'guru_id' => User::factory()->guru()->create()->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->post('/admin/jadwal', [
+            'kelas_id' => $kelas->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'hari' => 'senin',
+            'jam_mulai' => '07:45',
+            'jam_selesai' => '08:30',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('jadwal_pelajaran', [
+        'kelas_id' => $kelas->id,
+        'jam_mulai' => '07:45:00',
+    ]);
+});
+
+test('bentrok hanya dihitung pada hari yang sama', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $guru = User::factory()->guru()->create();
+    $guru->mataPelajaranDiampu()->attach($mapel->id);
+    $kelas = Kelas::factory()->create();
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => $kelas->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:00:00',
+        'jam_selesai' => '07:45:00',
+        'guru_id' => User::factory()->guru()->create()->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->post('/admin/jadwal', [
+            'kelas_id' => $kelas->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'hari' => 'selasa',
+            'jam_mulai' => '07:00',
+            'jam_selesai' => '07:45',
+        ])
+        ->assertSessionHasNoErrors();
+});
+
+test('konflik kelas dan guru sekaligus disebutkan keduanya dalam pesan', function () {
+    $admin = User::factory()->admin()->create();
+    $mapel = MataPelajaran::factory()->create();
+    $guru = User::factory()->guru()->create(['name' => 'Pak Budi']);
+    $guru->mataPelajaranDiampu()->attach($mapel->id);
+    $kelas = Kelas::factory()->create();
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => $kelas->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:00:00',
+        'jam_selesai' => '07:45:00',
+        'mapel_id' => $mapel->id,
+        'guru_id' => User::factory()->guru()->create()->id,
+    ]);
+    JadwalPelajaran::factory()->create([
+        'kelas_id' => Kelas::factory()->create()->id,
+        'hari' => 'senin',
+        'jam_mulai' => '07:30:00',
+        'jam_selesai' => '08:10:00',
+        'guru_id' => $guru->id,
+        'mapel_id' => $mapel->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->post('/admin/jadwal', [
+            'kelas_id' => $kelas->id,
+            'mapel_id' => $mapel->id,
+            'guru_id' => $guru->id,
+            'hari' => 'senin',
+            'jam_mulai' => '07:30',
+            'jam_selesai' => '08:10',
+        ])
+        ->assertSessionHasErrors('bentrok');
+
+    $pesan = session('errors')->first('bentrok');
+    expect($pesan)->toContain('Bentrok dengan jadwal kelas')
+        ->and($pesan)->toContain('Bentrok dengan jadwal guru Pak Budi');
+});
