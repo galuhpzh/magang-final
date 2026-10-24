@@ -12,7 +12,7 @@ import {
     operasional,
     pengguna,
 } from '@/routes/admin';
-import { scan } from '@/routes/guru';
+import { scan, siswa as kelolaSiswa } from '@/routes/guru';
 import { absen } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
 
@@ -41,6 +41,11 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     title: 'Scan QR',
                     href: scan(),
                     icon: ScanLine,
+                },
+                {
+                    title: 'Kelola Siswa',
+                    href: kelolaSiswa(),
+                    icon: Users,
                 },
             ];
         case 'admin':

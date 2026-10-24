@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MataPelajaranController;
 use App\Http\Controllers\Admin\OperasionalController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Guru\KelolaSiswaController;
 use App\Http\Controllers\Guru\ScanController;
 use App\Http\Controllers\Siswa\AbsenController;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ Route::middleware(['auth', 'role:siswa'])->group(function () {
 Route::middleware(['auth', 'role:guru'])->group(function () {
     Route::get('guru/scan', [ScanController::class, 'index'])->name('guru.scan');
     Route::post('guru/scan', [ScanController::class, 'store'])->name('guru.scan.store');
+
+    Route::get('guru/siswa', [KelolaSiswaController::class, 'index'])->name('guru.siswa');
+    Route::patch('guru/siswa/{jadwal}/{siswa}', [KelolaSiswaController::class, 'update'])->name('guru.siswa.update');
 });
 
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {

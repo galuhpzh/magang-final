@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Hari;
 use App\Models\Absensi;
 use App\Models\AbsensiToken;
 use App\Models\Holiday;
@@ -47,7 +48,7 @@ class TokenQrService
         return JadwalPelajaran::query()
             ->with(['mapel:id,kode,nama', 'guru:id,name'])
             ->whereIn('kelas_id', $kelasIds)
-            ->where('hari', $this->hariDari($sekarang))
+            ->where('hari', Hari::dariCarbon($sekarang)->value)
             ->where('jam_mulai', '<=', $jam)
             ->where('jam_selesai', '>=', $jam)
             ->orderBy('jam_mulai')
@@ -200,7 +201,7 @@ class TokenQrService
             ]);
         }
 
-        if ($jadwal->hari->value !== $this->hariDari($sekarang)) {
+        if ($jadwal->hari !== Hari::dariCarbon($sekarang)) {
             throw ValidationException::withMessages([
                 'jadwal_id' => 'Jadwal ini bukan untuk hari ini.',
             ]);
@@ -218,15 +219,5 @@ class TokenQrService
     private function apakahHariLibur(string $tanggal): bool
     {
         return Holiday::query()->where('tanggal', $tanggal)->exists();
-    }
-
-    /**
-     * Nama hari Bahasa Indonesia dari tanggal.
-     */
-    private function hariDari(CarbonInterface $waktu): string
-    {
-        $peta = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
-
-        return $peta[$waktu->dayOfWeekIso - 1];
     }
 }

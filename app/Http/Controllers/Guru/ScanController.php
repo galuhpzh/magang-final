@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Guru;
 
+use App\Enums\Hari;
 use App\Enums\StatusScan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Guru\ScanQrRequest;
@@ -9,7 +10,6 @@ use App\Models\Absensi;
 use App\Models\JadwalPelajaran;
 use App\Models\ScanLog;
 use App\Services\AbsensiService;
-use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +30,7 @@ class ScanController extends Controller
         $jadwal = JadwalPelajaran::query()
             ->with(['mapel:id,nama', 'kelas:id,nama'])
             ->where('guru_id', $guru->id)
-            ->where('hari', $this->hariDari($sekarang))
+            ->where('hari', Hari::dariCarbon($sekarang)->value)
             ->orderBy('jam_mulai')
             ->get();
 
@@ -73,15 +73,5 @@ class ScanController extends Controller
         );
 
         return response()->json($hasil);
-    }
-
-    /**
-     * Nama hari Bahasa Indonesia dari tanggal.
-     */
-    private function hariDari(CarbonInterface $waktu): string
-    {
-        $peta = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
-
-        return $peta[$waktu->dayOfWeekIso - 1];
     }
 }
