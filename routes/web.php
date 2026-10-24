@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MataPelajaranController;
 use App\Http\Controllers\Admin\OperasionalController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Siswa\AbsenController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +17,9 @@ Route::middleware(['auth'])->get('dashboard', function (Request $request) {
 })->name('dashboard');
 
 Route::middleware(['auth', 'role:siswa'])->group(function () {
-    Route::inertia('siswa/absen', 'siswa/Absen')->name('siswa.absen');
+    Route::get('siswa/absen', [AbsenController::class, 'index'])->name('siswa.absen');
+    Route::post('siswa/absen/token', [AbsenController::class, 'storeToken'])->name('siswa.absen.token');
+    Route::get('siswa/absen/status/{jadwal}', [AbsenController::class, 'status'])->name('siswa.absen.status');
 });
 
 Route::middleware(['auth', 'role:guru'])->group(function () {

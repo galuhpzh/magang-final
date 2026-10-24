@@ -12,17 +12,312 @@
 </script>
 
 <script lang="ts">
+    import { router } from '@inertiajs/svelte';
+    import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
     import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+    import Clock from '@lucide/svelte/icons/clock';
+    import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+    import TimerOff from '@lucide/svelte/icons/timer-off';
+    import QRCode from 'qrcode';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
+    import Heading from '@/components/Heading.svelte';
+    import { Skeleton } from '@/components/ui/skeleton';
+    import AbsenController from '@/actions/App/Http/Controllers/Siswa/AbsenController';
+    import { status as statusRoute } from '@/actions/App/Http/Controllers/Siswa/AbsenController';
+    import { absen as absenUrl } from '@/routes/siswa';
+
+    type JadwalItem = {
+        id: number;
+        mapel: { kode: string; nama: string };
+        guru: string;
+        jam_mulai: string;
+        jam_selesai: string;
+    };
+
+    type AbsensiStatus = {
+        status: 'belum' | 'menunggu' | 'berhasil' | 'kedaluwarsa';
+        token: string | null;
+        kedaluwarsa_pada: string | null;
+        sisa_detik: number;
+        waktu_scan: string | null;
+    };
+
+    let {
+        jadwal,
+        terpilih,
+        absensi,
+        masa_berlaku,
+    }: {
+        jadwal: JadwalItem[];
+        terpilih: number | null;
+        absensi: AbsensiStatus | null;
+        masa_berlaku: number;
+    } = $props();
+
+    let status = $state<AbsensiStatus['status']>('belum');
+    let token = $state<string | null>(null);
+    let sisa = $state(0);
+    let waktuScan = $state<string | null>(null);
+    let deadline = $state(0);
+    let qrSvg = $state('');
+    let qrError = $state<string | null>(null);
+    let meminta = $state(false);
+
+    const keliling = 2 * Math.PI * 70;
+
+    let rasio = $derived(masa_berlaku > 0 ? Math.max(0, Math.min(1, sisa / masa_berlaku)) : 0);
+    let harusPolling = $derived(terpilih !== null && status !== 'berhasil');
+
+    function pilihJadwal(id: number) {
+        router.get(absenUrl({ query: { jadwal: id } }), {}, { preserveScroll: true });
+    }
+
+    function mintaToken() {
+        if (terpilih === null || meminta) {
+            return;
+        }
+
+        meminta = true;
+        router.post(
+            AbsenController.storeToken.url(),
+            { jadwal_id: terpilih },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onFinish: () => {
+                    meminta = false;
+                },
+            },
+        );
+    }
+
+    $effect(() => {
+        status = absensi?.status ?? 'belum';
+        token = absensi?.token ?? null;
+        sisa = absensi?.sisa_detik ?? 0;
+        waktuScan = absensi?.waktu_scan ?? null;
+        qrError = null;
+        deadline = absensi?.kedaluwarsa_pada
+            ? new Date(absensi.kedaluwarsa_pada).getTime()
+            : 0;
+    });
+
+    $effect(() => {
+        const id = setInterval(() => {
+            if (deadline > 0) {
+                sisa = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            }
+        }, 1000);
+
+        return () => clearInterval(id);
+    });
+
+    $effect(() => {
+        if (terpilih === null) {
+            return;
+        }
+
+        if ((status === 'belum' || status === 'kedaluwarsa') && !meminta) {
+            const id = setTimeout(mintaToken, status === 'kedaluwarsa' ? 800 : 0);
+
+            return () => clearTimeout(id);
+        }
+    });
+
+    $effect(() => {
+        if (!harusPolling || terpilih === null) {
+            return;
+        }
+
+        const id = setInterval(async () => {
+            try {
+                const respons = await fetch(statusRoute(terpilih).url, {
+                    headers: { Accept: 'application/json' },
+                });
+
+                if (!respons.ok) {
+                    return;
+                }
+
+                const data = (await respons.json()) as AbsensiStatus;
+
+                status = data.status;
+                token = data.token;
+                sisa = data.sisa_detik;
+                waktuScan = data.waktu_scan;
+                deadline = data.kedaluwarsa_pada
+                    ? new Date(data.kedaluwarsa_pada).getTime()
+                    : 0;
+            } catch {
+                // Biarkan percobaan berikutnya mencoba lagi.
+            }
+        }, 2000);
+
+        return () => clearInterval(id);
+    });
+
+    $effect(() => {
+        if (!token || status !== 'menunggu') {
+            qrSvg = '';
+
+            return;
+        }
+
+        let batal = false;
+
+        QRCode.toString(token, {
+            type: 'svg',
+            margin: 1,
+            width: 320,
+            errorCorrectionLevel: 'M',
+        })
+            .then((svg) => {
+                if (!batal) {
+                    qrSvg = svg;
+                }
+            })
+            .catch(() => {
+                if (!batal) {
+                    qrError = 'Gagal membuat gambar QR. Coba muat ulang.';
+                }
+            });
+
+        return () => {
+            batal = true;
+        };
+    });
 </script>
 
 <AppHead title="Absen" />
 
 <h1 class="sr-only">Absen</h1>
 
-<EmptyState
-    icon={ClipboardCheck}
-    title="Absensi QR"
-    description="Fitur absensi sedang dalam pengerjaan dan akan segera tersedia."
-/>
+<div class="mx-auto w-full max-w-md space-y-6">
+    <Heading
+        variant="small"
+        title="Absen Mata Pelajaran"
+        description="Pilih mata pelajaran yang sedang berlangsung, lalu tunjukkan QR ke guru"
+    />
+
+    {#if jadwal.length === 0}
+        <EmptyState
+            icon={ClipboardCheck}
+            title="Tidak ada mata pelajaran aktif saat ini"
+            description="QR absensi bisa dibuat saat jam pelajaran berlangsung"
+        />
+    {:else}
+        <section class="space-y-2">
+            <h2 class="text-sm font-medium text-muted-foreground">Mata pelajaran aktif</h2>
+            <div class="grid gap-2">
+                {#each jadwal as item (item.id)}
+                    <button
+                        type="button"
+                        class="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-left transition-colors {terpilih ===
+                        item.id
+                            ? 'border-accent bg-accent-soft'
+                            : 'hover:bg-surface'}"
+                        onclick={() => pilihJadwal(item.id)}
+                        data-test="jadwal-aktif"
+                    >
+                        <span class="min-w-0">
+                            <span class="block truncate font-medium">{item.mapel.nama}</span>
+                            <span class="block truncate text-sm text-muted-foreground">
+                                {item.guru}
+                            </span>
+                        </span>
+                        <span class="shrink-0 font-mono text-xs text-muted-foreground">
+                            {item.jam_mulai}–{item.jam_selesai}
+                        </span>
+                    </button>
+                {/each}
+            </div>
+        </section>
+
+        {#if terpilih !== null}
+            <section
+                class="flex flex-col items-center gap-4 rounded-xl border bg-card p-6"
+                data-test="kartu-qr"
+            >
+                {#if status === 'berhasil'}
+                    <div class="flex flex-col items-center gap-3 py-10 text-center">
+                        <span
+                            class="flex size-16 items-center justify-center rounded-full bg-success-soft text-success"
+                        >
+                            <CheckCircle2 class="size-9" />
+                        </span>
+                        <p class="text-lg font-semibold text-success">Absensi berhasil</p>
+                        <p class="text-sm text-muted-foreground">
+                            {waktuScan
+                                ? `Tercatat pukul ${waktuScan}`
+                                : 'Kehadiran Anda sudah dicatat guru'}
+                        </p>
+                    </div>
+                {:else if qrError}
+                    <div class="flex flex-col items-center gap-3 py-10 text-center">
+                        <p class="text-sm text-error">{qrError}</p>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium"
+                            onclick={() => {
+                                qrError = null;
+                                router.reload({ only: ['absensi'] });
+                            }}
+                            data-test="retry-qr"
+                        >
+                            <RefreshCw class="size-4" />
+                            Coba lagi
+                        </button>
+                    </div>
+                {:else if qrSvg}
+                    <div class="relative flex size-72 items-center justify-center">
+                        <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
+                            <circle
+                                cx="80"
+                                cy="80"
+                                r="70"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                class="text-border"
+                            />
+                            <circle
+                                cx="80"
+                                cy="80"
+                                r="70"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                stroke-linecap="round"
+                                stroke-dasharray={keliling}
+                                stroke-dashoffset={keliling * (1 - rasio)}
+                                class={sisa <= 10 ? 'text-warning' : 'text-accent'}
+                                style="transition: stroke-dashoffset 1s linear;"
+                            />
+                        </svg>
+                        <div class="size-56 overflow-hidden rounded-lg bg-white p-2">
+                            {@html qrSvg}
+                        </div>
+                    </div>
+
+                    <div
+                        class="inline-flex items-center gap-2 rounded-md bg-warning-soft px-3 py-1 text-sm font-medium text-warning"
+                        data-test="badge-menunggu"
+                    >
+                        <Clock class="size-4" />
+                        Menunggu discan · {sisa} detik
+                    </div>
+
+                    <p class="text-center text-xs text-muted-foreground">
+                        QR diperbarui otomatis setiap {masa_berlaku} detik selama halaman terbuka.
+                    </p>
+                {:else}
+                    <div class="flex flex-col items-center gap-3 py-10 text-center">
+                        <Skeleton class="size-56 rounded-lg" />
+                        <p class="text-sm text-muted-foreground">Menyiapkan QR…</p>
+                    </div>
+                {/if}
+            </section>
+        {/if}
+    {/if}
+</div>
