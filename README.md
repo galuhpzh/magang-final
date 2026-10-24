@@ -131,6 +131,53 @@ Data demo lain yang dibuat seeder: 3 jurusan (TKJ, DKV, RPL), 3 kelas dengan wal
 9 mata pelajaran, penugasan mengampu 4 guru, jadwal mingguan senin–jumat (4 sesi/hari,
 tanpa bentrok), 3 hari libur, dan tahun ajaran 2025/2026.
 
+## Panduan Demo Cepat
+
+Panduan ini memakai data seeder. Pastikan `php artisan migrate --seed` sudah dijalankan
+dan aplikasi sudah berjalan (mis. `composer run dev`), lalu buka
+`http://localhost:8000`.
+
+### 1. Demo siswa generate QR
+
+1. Login dengan **NIS `20250001`** dan password **`password`** (Ahmad Fauzi, X TKJ 1).
+2. Pilih menu **Absen**.
+3. QR hanya muncul saat ada jadwal kelas yang **sedang berlangsung** pada hari itu
+   (hari Senin–Jumat, sesuai jam pelajaran). QR berlaku **60 detik** dan hanya bisa
+   dipakai sekali.
+4. Biarkan halaman terbuka; status di samping QR akan berubah otomatis setelah discan guru.
+
+### 2. Demo guru scan QR
+
+1. Buka jendela **incognito/private** atau browser lain, lalu login dengan
+   **NIP `100000011`** dan password **`password`** (Budi Santoso, guru sekaligus
+   wali kelas X TKJ 1).
+2. Pilih menu **Scan QR**, lalu klik **Aktifkan kamera** dan arahkan ke QR siswa.
+   Alternatif tanpa kamera: gunakan input token manual bila token diketahui.
+3. Setelah berhasil, status siswa tercatat **Hadir** atau **Terlambat** (toleransi
+   15 menit setelah jam mulai) dan muncul di daftar hasil scan.
+
+> Untuk demo scan paling mudah, gunakan dua jendela browser di komputer yang sama.
+> Akses kamera lewat IP lokal ber-`http://` biasanya diblokir browser; lihat bagian
+> **Akses dari HP** di atas untuk opsinya.
+
+### 3. Demo guru kelola status siswa
+
+1. Masih sebagai guru, pilih menu **Kelola Siswa**.
+2. Pilih kelas/jadwal, lalu klik **Ubah** pada salah satu siswa.
+3. Pilih status **Hadir / Terlambat / Izin / Sakit / Alpa**, isi keterangan bila perlu,
+   lalu simpan. Perubahan tercatat sebagai absensi **manual** dan menyimpan nama guru
+   yang mengubah.
+
+### 4. Demo admin
+
+1. Login dengan **NIP `100000002`** dan password **`password`** (Admin Sekolah).
+2. Jelajahi menu **Pengguna**, **Kelas**, **Mata Pelajaran**, **Jadwal**, dan
+   **Operasional**.
+3. Akun **Superadmin** memakai **NIP `100000001`** dengan password yang sama.
+
+> Kredensial di atas hanya untuk demo lokal. Jangan memakai password contoh ini pada
+> lingkungan yang dapat diakses publik.
+
 ## Reset Data Demo
 
 Untuk mengembalikan database ke kondisi awal berisi data demo:
