@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreDispensasiRequest;
 use App\Http\Requests\Admin\StoreLiburRequest;
 use App\Http\Requests\Admin\UpdateJamKelasRequest;
 use App\Http\Requests\Admin\UpdatePengaturanRequest;
+use App\Models\DispensasiJadwal;
 use App\Models\Holiday;
 use App\Models\Kelas;
 use App\Models\PengaturanSekolah;
@@ -23,7 +25,7 @@ class OperasionalController extends Controller
     public function index(Request $request): Response
     {
         $tabDiminta = $request->string('tab')->toString();
-        $tab = in_array($tabDiminta, ['jam', 'libur'], true) ? $tabDiminta : 'jam';
+        $tab = in_array($tabDiminta, ['jam', 'libur', 'dispensasi'], true) ? $tabDiminta : 'jam';
 
         return Inertia::render('admin/Operasional', [
             'tab' => $tab,
@@ -40,6 +42,24 @@ class OperasionalController extends Controller
                     'keterangan' => $libur->keterangan,
                 ])
                 ->values(),
+            'dispensasi' => DispensasiJadwal::query()
+                ->with(['kelas:id,nama', 'dibuatOleh:id,name'])
+                ->orderByDesc('tanggal')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (DispensasiJadwal $item) => [
+                    'id' => $item->id,
+                    'kelas_id' => $item->kelas_id,
+                    'nama_kelas' => $item->kelas?->nama,
+                    'tanggal' => $item->tanggal->format('Y-m-d'),
+                    'jam_pulang_pengganti' => substr($item->jam_pulang_pengganti, 0, 5),
+                    'keterangan' => $item->keterangan,
+                    'dibuat_oleh' => $item->dibuatOleh?->name,
+                ])
+                ->values(),
+            'pilihan' => [
+                'kelas' => Kelas::query()->orderBy('nama')->get(['id', 'nama'])->values(),
+            ],
         ]);
     }
 
@@ -77,6 +97,33 @@ class OperasionalController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Hari libur berhasil dihapus.']);
 
         return redirect()->route('admin.operasional', ['tab' => 'libur']);
+    }
+
+    /**
+     * Tambah dispensasi jam pulang — Phase 2e.
+     */
+    public function storeDispensasi(StoreDispensasiRequest $request): RedirectResponse
+    {
+        DispensasiJadwal::create([
+            ...$request->validated(),
+            'dibuat_oleh' => $request->user()->id,
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Dispensasi berhasil ditambahkan.']);
+
+        return redirect()->route('admin.operasional', ['tab' => 'dispensasi']);
+    }
+
+    /**
+     * Hapus dispensasi — Phase 2e.
+     */
+    public function destroyDispensasi(DispensasiJadwal $dispensasi): RedirectResponse
+    {
+        $dispensasi->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Dispensasi berhasil dihapus.']);
+
+        return redirect()->route('admin.operasional', ['tab' => 'dispensasi']);
     }
 
     /**

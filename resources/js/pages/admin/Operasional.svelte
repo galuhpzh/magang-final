@@ -17,6 +17,7 @@
     import Pencil from '@lucide/svelte/icons/pencil';
     import Plus from '@lucide/svelte/icons/plus';
     import Trash2 from '@lucide/svelte/icons/trash-2';
+    import Undo2 from '@lucide/svelte/icons/undo-2';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
     import Heading from '@/components/Heading.svelte';
@@ -43,20 +44,35 @@
 
     type HariLibur = { id: number; tanggal: string; keterangan: string };
 
+    type Dispensasi = {
+        id: number;
+        kelas_id: number | null;
+        nama_kelas: string | null;
+        tanggal: string;
+        jam_pulang_pengganti: string;
+        keterangan: string;
+        dibuat_oleh: string | null;
+    };
+
     let {
         tab,
         pengaturan,
         kelas,
         libur,
+        dispensasi,
+        pilihan,
     }: {
-        tab: 'jam' | 'libur';
+        tab: 'jam' | 'libur' | 'dispensasi';
         pengaturan: { jam_masuk_default: string; jam_pulang_default: string };
         kelas: KelasItem[];
         libur: HariLibur[];
+        dispensasi: Dispensasi[];
+        pilihan: { kelas: { id: number; nama: string }[] };
     } = $props();
 
     let editing = $state<KelasItem | null>(null);
     let hapusLibur = $state<HariLibur | null>(null);
+    let hapusDispensasi = $state<Dispensasi | null>(null);
     let form = $state({ jam_masuk_default: '', jam_pulang_default: '' });
 
     function jamSingkat(waktu: string | null): string | null {
@@ -95,10 +111,16 @@
 <div class="space-y-6">
     <Heading
         variant="small"
-        title={tab === 'jam' ? 'Jam Default Sekolah' : 'Hari Libur Sekolah'}
+        title={tab === 'jam'
+            ? 'Jam Default Sekolah'
+            : tab === 'libur'
+              ? 'Hari Libur Sekolah'
+              : 'Dispensasi Jam Pulang'}
         description={tab === 'jam'
             ? 'Jam masuk/pulang global; kelas boleh memakai jam khusus'
-            : 'Daftar hari libur yang berlaku untuk seluruh sekolah'}
+            : tab === 'libur'
+              ? 'Daftar hari libur yang berlaku untuk seluruh sekolah'
+              : 'Pengecualian jam pulang per tanggal untuk kelas tertentu atau semua kelas'}
     />
 
     <div
@@ -132,9 +154,22 @@
         >
             Hari Libur
         </button>
+        <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'dispensasi'}
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            'dispensasi'
+                ? 'bg-accent-soft text-primary'
+                : 'text-muted-foreground hover:bg-surface'}"
+            onclick={() => gantiTab('dispensasi')}
+            data-test="tab-dispensasi"
+        >
+            Dispensasi
+        </button>
     </div>
 
-    {#if tab !== 'libur'}
+    {#if tab === 'jam'}
     <section class="max-w-md space-y-4 rounded-lg border bg-card p-4">
         <h2 class="font-medium">Jam default global</h2>
         <Form
@@ -252,13 +287,12 @@
             {/each}
         </div>
     </section>
-    {:else}
+    {:else if tab === 'libur'}
         <section class="max-w-xl space-y-4">
             <h2 class="font-medium">Tambah hari libur</h2>
             <Form
                 {...OperasionalController.storeLibur.form()}
                 options={{ preserveScroll: true }}
-                onSuccess
                 resetOnSuccess
             >
                 {#snippet children({ errors, processing })}
@@ -361,6 +395,151 @@
                 </div>
             {/if}
         </section>
+    {:else}
+        <section class="max-w-xl space-y-4">
+            <h2 class="font-medium">Tambah dispensasi</h2>
+            <Form
+                {...OperasionalController.storeDispensasi.form()}
+                options={{ preserveScroll: true }}
+                resetOnSuccess
+            >
+                {#snippet children({ errors, processing })}
+                    <div class="grid gap-2">
+                        <Label for="dispensasi-kelas">Kelas (kosongkan untuk semua kelas)</Label>
+                        <select
+                            id="dispensasi-kelas"
+                            name="kelas_id"
+                            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            data-test="select-kelas-dispensasi"
+                        >
+                            <option value="">Semua kelas</option>
+                            {#each pilihan.kelas as pilihanKelas (pilihanKelas.id)}
+                                <option value={pilihanKelas.id}>{pilihanKelas.nama}</option>
+                            {/each}
+                        </select>
+                        <InputError message={errors.kelas_id} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="dispensasi-tanggal">Tanggal</Label>
+                        <Input
+                            id="dispensasi-tanggal"
+                            type="date"
+                            name="tanggal"
+                            required
+                            data-test="input-tanggal-dispensasi"
+                        />
+                        <InputError message={errors.tanggal} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="dispensasi-jam">Jam pulang pengganti</Label>
+                        <Input
+                            id="dispensasi-jam"
+                            type="time"
+                            name="jam_pulang_pengganti"
+                            required
+                            data-test="input-jam-dispensasi"
+                        />
+                        <InputError message={errors.jam_pulang_pengganti} />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="dispensasi-keterangan">Keterangan</Label>
+                        <Input
+                            id="dispensasi-keterangan"
+                            name="keterangan"
+                            required
+                            maxlength={150}
+                            placeholder="Mis. Kegiatan luar sekolah"
+                            data-test="input-keterangan-dispensasi"
+                        />
+                        <InputError message={errors.keterangan} />
+                    </div>
+                    <Button
+                        type="submit"
+                        class="mt-2 w-full sm:w-auto"
+                        disabled={processing}
+                        data-test="simpan-dispensasi"
+                    >
+                        <Plus class="size-4" />
+                        Tambah dispensasi
+                    </Button>
+                {/snippet}
+            </Form>
+        </section>
+
+        <section class="space-y-3">
+            <h2 class="font-medium">Daftar dispensasi</h2>
+            {#if dispensasi.length === 0}
+                <EmptyState
+                    icon={Undo2}
+                    title="Belum ada dispensasi"
+                    description="Dispensasi jam pulang akan tampil di sini setelah ditambahkan"
+                />
+            {:else}
+                <div class="hidden overflow-hidden rounded-lg border bg-card md:block">
+                    <table class="w-full text-left text-sm">
+                        <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                            <tr>
+                                <th class="px-4 py-3 font-medium">Kelas</th>
+                                <th class="px-4 py-3 font-medium">Tanggal</th>
+                                <th class="px-4 py-3 font-medium">Jam Pulang</th>
+                                <th class="px-4 py-3 font-medium">Keterangan</th>
+                                <th class="px-4 py-3 font-medium">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            {#each dispensasi as disp (disp.id)}
+                                <tr data-test="baris-dispensasi">
+                                    <td class="px-4 py-3 font-medium">
+                                        {disp.nama_kelas ?? 'Semua kelas'}
+                                    </td>
+                                    <td class="px-4 py-3 whitespace-nowrap">
+                                        {tanggalIndo(disp.tanggal)}
+                                    </td>
+                                    <td class="px-4 py-3 font-mono text-xs">
+                                        {disp.jam_pulang_pengganti}
+                                    </td>
+                                    <td class="px-4 py-3">{disp.keterangan}</td>
+                                    <td class="px-4 py-3">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onclick={() => (hapusDispensasi = disp)}
+                                            data-test="hapus-dispensasi"
+                                        >
+                                            <Trash2 class="size-4" />
+                                            Hapus
+                                        </Button>
+                                    </td>
+                                </tr>
+                            {/each}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="space-y-3 md:hidden">
+                    {#each dispensasi as disp (disp.id)}
+                        <div class="space-y-1 rounded-lg border bg-card p-3" data-test="kartu-dispensasi">
+                            <span class="font-medium">{disp.nama_kelas ?? 'Semua kelas'}</span>
+                            <p class="text-sm text-muted-foreground">
+                                {tanggalIndo(disp.tanggal)} — pulang {disp.jam_pulang_pengganti}
+                            </p>
+                            <p class="text-sm text-muted-foreground">{disp.keterangan}</p>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                class="mt-1 border-t pt-2"
+                                onclick={() => (hapusDispensasi = disp)}
+                            >
+                                <Trash2 class="size-4" />
+                                Hapus
+                            </Button>
+                        </div>
+                    {/each}
+                </div>
+            {/if}
+        </section>
     {/if}
 </div>
 
@@ -454,6 +633,46 @@
                             variant="destructive"
                             disabled={processing}
                             data-test="konfirmasi-hapus-libur"
+                        >
+                            Hapus
+                        </Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
+        </DialogContent>
+    </Dialog>
+{/if}
+
+{#if hapusDispensasi}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                hapusDispensasi = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = hapusDispensasi}
+            <Form
+                {...OperasionalController.destroyDispensasi.form(item.id)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (hapusDispensasi = null)}
+            >
+                {#snippet children({ processing })}
+                    <DialogTitle>Hapus dispensasi</DialogTitle>
+                    <DialogDescription>
+                        Dispensasi {item.nama_kelas ?? 'Semua kelas'} pada {tanggalIndo(item.tanggal)} akan dihapus.
+                    </DialogDescription>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (hapusDispensasi = null)}>
+                            Batal
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="destructive"
+                            disabled={processing}
+                            data-test="konfirmasi-hapus-dispensasi"
                         >
                             Hapus
                         </Button>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DispensasiJadwal;
 use App\Models\Holiday;
 use App\Models\Kelas;
 use App\Models\PengaturanSekolah;
@@ -162,4 +163,98 @@ test('tanggal dan keterangan hari libur wajib diisi', function () {
     $this->actingAs($admin)
         ->post('/admin/operasional/libur', ['tanggal' => '', 'keterangan' => ''])
         ->assertSessionHasErrors(['tanggal', 'keterangan']);
+});
+
+test('admin menambah dispensasi untuk semua kelas', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/dispensasi', [
+            'kelas_id' => null,
+            'tanggal' => '2026-11-01',
+            'jam_pulang_pengganti' => '11:30',
+            'keterangan' => 'Kegiatan luar sekolah',
+        ])
+        ->assertRedirect('/admin/operasional?tab=dispensasi');
+
+    $this->assertDatabaseHas('dispensasi_jadwal', [
+        'kelas_id' => null,
+        'tanggal' => '2026-11-01',
+        'jam_pulang_pengganti' => '11:30:00',
+        'keterangan' => 'Kegiatan luar sekolah',
+        'dibuat_oleh' => $admin->id,
+    ]);
+});
+
+test('admin menambah dispensasi untuk satu kelas', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create(['nama' => 'X TKJ 1']);
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/dispensasi', [
+            'kelas_id' => $kelas->id,
+            'tanggal' => '2026-11-01',
+            'jam_pulang_pengganti' => '11:30',
+            'keterangan' => 'Kegiatan luar sekolah',
+        ])
+        ->assertRedirect('/admin/operasional?tab=dispensasi');
+
+    $this->assertDatabaseHas('dispensasi_jadwal', [
+        'kelas_id' => $kelas->id,
+        'tanggal' => '2026-11-01',
+    ]);
+});
+
+test('admin melihat daftar dispensasi di halaman operasional', function () {
+    $admin = User::factory()->admin()->create();
+    $kelas = Kelas::factory()->create(['nama' => 'X TKJ 1']);
+    DispensasiJadwal::create([
+        'kelas_id' => $kelas->id,
+        'tanggal' => '2026-11-01',
+        'jam_pulang_pengganti' => '11:30:00',
+        'keterangan' => 'Kegiatan luar sekolah',
+        'dibuat_oleh' => $admin->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->get('/admin/operasional?tab=dispensasi')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/Operasional')
+            ->where('tab', 'dispensasi')
+            ->has('dispensasi', 1)
+            ->where('dispensasi.0.nama_kelas', 'X TKJ 1')
+            ->where('dispensasi.0.jam_pulang_pengganti', '11:30')
+            ->where('dispensasi.0.keterangan', 'Kegiatan luar sekolah')
+        );
+});
+
+test('admin menghapus dispensasi', function () {
+    $admin = User::factory()->admin()->create();
+    $dispensasi = DispensasiJadwal::create([
+        'kelas_id' => null,
+        'tanggal' => '2026-11-01',
+        'jam_pulang_pengganti' => '11:30:00',
+        'keterangan' => 'Kegiatan luar sekolah',
+        'dibuat_oleh' => $admin->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->delete("/admin/operasional/dispensasi/{$dispensasi->id}")
+        ->assertRedirect('/admin/operasional?tab=dispensasi');
+
+    $this->assertDatabaseMissing('dispensasi_jadwal', ['id' => $dispensasi->id]);
+});
+
+test('tanggal, jam, dan keterangan dispensasi wajib diisi', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post('/admin/operasional/dispensasi', [
+            'kelas_id' => null,
+            'tanggal' => '',
+            'jam_pulang_pengganti' => '',
+            'keterangan' => '',
+        ])
+        ->assertSessionHasErrors(['tanggal', 'jam_pulang_pengganti', 'keterangan']);
 });

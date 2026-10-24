@@ -57,6 +57,8 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::put('operasional/jam-kelas/{kelas}', [OperasionalController::class, 'updateJamKelas'])->name('operasional.jam-kelas');
     Route::post('operasional/libur', [OperasionalController::class, 'storeLibur'])->name('operasional.libur.store');
     Route::delete('operasional/libur/{libur}', [OperasionalController::class, 'destroyLibur'])->name('operasional.libur.destroy');
+    Route::post('operasional/dispensasi', [OperasionalController::class, 'storeDispensasi'])->name('operasional.dispensasi.store');
+    Route::delete('operasional/dispensasi/{dispensasi}', [OperasionalController::class, 'destroyDispensasi'])->name('operasional.dispensasi.destroy');
 });
 
 require __DIR__.'/settings.php';
