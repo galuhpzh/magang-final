@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\JurusanController;
 use App\Http\Controllers\Admin\KelasController;
+use App\Http\Controllers\Admin\MataPelajaranController;
 use App\Http\Controllers\Admin\PenggunaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,12 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('jurusan', [JurusanController::class, 'store'])->name('jurusan.store');
     Route::put('jurusan/{jurusan}', [JurusanController::class, 'update'])->name('jurusan.update');
     Route::delete('jurusan/{jurusan}', [JurusanController::class, 'destroy'])->name('jurusan.destroy');
+
+    Route::get('mata-pelajaran', [MataPelajaranController::class, 'index'])->name('mata-pelajaran');
+    Route::post('mata-pelajaran', [MataPelajaranController::class, 'store'])->name('mata-pelajaran.store');
+    Route::put('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'update'])->name('mata-pelajaran.update');
+    Route::delete('mata-pelajaran/{mapel}', [MataPelajaranController::class, 'destroy'])->name('mata-pelajaran.destroy');
+    Route::patch('mata-pelajaran/{mapel}/pengampu', [MataPelajaranController::class, 'syncPengampu'])->name('mata-pelajaran.pengampu');
 });
 
 require __DIR__.'/settings.php';

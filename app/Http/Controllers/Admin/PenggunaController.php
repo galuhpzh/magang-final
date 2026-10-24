@@ -124,6 +124,15 @@ class PenggunaController extends Controller
             return back()->withErrors(['aktivasi' => 'Anda tidak bisa menonaktifkan akun sendiri.']);
         }
 
+        if ($user->is_active
+            && $user->role === Role::Guru
+            && $user->jadwalMengajar()->exists()
+        ) {
+            return back()->withErrors([
+                'aktivasi' => 'Guru tersebut masih memiliki jadwal pelajaran dan belum bisa dinonaktifkan.',
+            ]);
+        }
+
         $user->is_active = ! $user->is_active;
         $user->save();
 
