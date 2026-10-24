@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
  * @property int $tingkat
  * @property int $jurusan_id
  * @property int|null $wali_kelas_id
- * @property string $jam_masuk_default
- * @property string $jam_pulang_default
+ * @property string|null $jam_masuk_default
+ * @property string|null $jam_pulang_default
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

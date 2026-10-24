@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\JurusanController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\MataPelajaranController;
+use App\Http\Controllers\Admin\OperasionalController;
 use App\Http\Controllers\Admin\PenggunaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,14 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
     Route::put('jadwal/{jadwal}', [JadwalController::class, 'update'])->name('jadwal.update');
     Route::delete('jadwal/{jadwal}', [JadwalController::class, 'destroy'])->name('jadwal.destroy');
+
+    Route::get('operasional', [OperasionalController::class, 'index'])->name('operasional');
+    Route::put('operasional/pengaturan', [OperasionalController::class, 'updatePengaturan'])->name('operasional.pengaturan');
+    Route::put('operasional/jam-kelas/{kelas}', [OperasionalController::class, 'updateJamKelas'])->name('operasional.jam-kelas');
+    Route::post('operasional/libur', [OperasionalController::class, 'storeLibur'])->name('operasional.libur.store');
+    Route::delete('operasional/libur/{libur}', [OperasionalController::class, 'destroyLibur'])->name('operasional.libur.destroy');
+    Route::post('operasional/dispensasi', [OperasionalController::class, 'storeDispensasi'])->name('operasional.dispensasi.store');
+    Route::delete('operasional/dispensasi/{dispensasi}', [OperasionalController::class, 'destroyDispensasi'])->name('operasional.dispensasi.destroy');
 });
 
 require __DIR__.'/settings.php';
