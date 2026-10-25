@@ -54,21 +54,20 @@ class RekapService
         return [
             'ringkasan' => $this->hitungRingkasan($absensi),
             'per_mapel' => $this->hitungPerMapel($absensi),
-            'riwayat' => $absensi
+            'riwayat' => array_values($absensi
                 ->map(fn (Absensi $baris) => [
                     'tanggal' => $baris->tanggal->toDateString(),
                     'tanggal_label' => $baris->tanggal->isoFormat('dddd, D MMM YYYY'),
-                    'mapel' => $baris->jadwal?->mapel?->nama ?? '—',
-                    'kode' => $baris->jadwal?->mapel?->kode ?? '—',
-                    'kelas' => $baris->jadwal?->kelas?->nama ?? '—',
-                    'jam_mulai' => substr((string) $baris->jadwal?->jam_mulai, 0, 5),
-                    'jam_selesai' => substr((string) $baris->jadwal?->jam_selesai, 0, 5),
+                    'mapel' => $baris->jadwal->mapel->nama,
+                    'kode' => $baris->jadwal->mapel->kode,
+                    'kelas' => $baris->jadwal->kelas->nama,
+                    'jam_mulai' => substr($baris->jadwal->jam_mulai, 0, 5),
+                    'jam_selesai' => substr($baris->jadwal->jam_selesai, 0, 5),
                     'status' => $baris->status->value,
                     'keterangan' => $baris->keterangan,
                     'waktu_scan' => $baris->waktu_scan?->format('H:i'),
                 ])
-                ->values()
-                ->all(),
+                ->all()),
         ];
     }
 
@@ -170,17 +169,17 @@ class RekapService
             ->sortBy(fn (Absensi $baris): string => sprintf(
                 '%s#%s',
                 $baris->tanggal->toDateString(),
-                $baris->jadwal?->jam_mulai ?? '',
+                $baris->jadwal->jam_mulai,
             ))
             ->unique($kunciBaris)
             ->map(fn (Absensi $baris) => [
                 'kunci' => $kunciBaris($baris),
                 'tanggal' => $baris->tanggal->toDateString(),
                 'tanggal_label' => $baris->tanggal->isoFormat('D MMM'),
-                'mapel' => $baris->jadwal?->mapel?->nama ?? '—',
-                'kelas' => $baris->jadwal?->kelas?->nama ?? '—',
-                'jam_mulai' => substr((string) $baris->jadwal?->jam_mulai, 0, 5),
-                'jam_selesai' => substr((string) $baris->jadwal?->jam_selesai, 0, 5),
+                'mapel' => $baris->jadwal->mapel->nama,
+                'kelas' => $baris->jadwal->kelas->nama,
+                'jam_mulai' => substr($baris->jadwal->jam_mulai, 0, 5),
+                'jam_selesai' => substr($baris->jadwal->jam_selesai, 0, 5),
             ])
             ->values();
 
@@ -198,7 +197,7 @@ class RekapService
             ->whereHas('siswa', fn ($query) => $query->where('role', Role::Siswa))
             ->get()
             ->unique('siswa_id')
-            ->sortBy(fn (KelasSiswa $baris) => $baris->siswa?->name ?? '')
+            ->sortBy(fn (KelasSiswa $baris) => $baris->siswa->name)
             ->values();
 
         $baris = $anggota
@@ -222,11 +221,11 @@ class RekapService
         return [
             'ringkasan' => $this->hitungRingkasan($absensi),
             'opsi' => [
-                'kelas' => $opsiKelas->all(),
-                'mapel' => $opsiMapel->all(),
+                'kelas' => array_values($opsiKelas->all()),
+                'mapel' => array_values($opsiMapel->all()),
             ],
-            'kolom' => $kolom->all(),
-            'baris' => $baris->all(),
+            'kolom' => array_values($kolom->all()),
+            'baris' => array_values($baris->all()),
         ];
     }
 
@@ -260,8 +259,7 @@ class RekapService
      */
     private function hitungPerMapel(Collection $absensi): array
     {
-        return $absensi
-            ->filter(fn (Absensi $baris) => $baris->jadwal?->mapel !== null)
+        return array_values($absensi
             ->groupBy(fn (Absensi $baris) => $baris->jadwal->mapel_id)
             ->map(function (Collection $grup, int $mapelId): array {
                 $ringkasan = $this->hitungRingkasan($grup);
@@ -279,7 +277,6 @@ class RekapService
                 ];
             })
             ->sortBy('mapel')
-            ->values()
-            ->all();
+            ->all());
     }
 }

@@ -7,9 +7,10 @@ use App\Http\Controllers\Admin\MataPelajaranController;
 use App\Http\Controllers\Admin\OperasionalController;
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Guru\KelolaSiswaController;
+use App\Http\Controllers\Guru\RekapController as GuruRekapController;
 use App\Http\Controllers\Guru\ScanController;
 use App\Http\Controllers\Siswa\AbsenController;
-use App\Http\Controllers\Siswa\RekapController;
+use App\Http\Controllers\Siswa\RekapController as SiswaRekapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -28,7 +29,7 @@ Route::middleware(['auth', 'role:siswa'])->group(function () {
     Route::post('siswa/absen/token', [AbsenController::class, 'storeToken'])->name('siswa.absen.token');
     Route::get('siswa/absen/status/{jadwal}', [AbsenController::class, 'status'])->name('siswa.absen.status');
 
-    Route::get('siswa/rekap', [RekapController::class, 'index'])->name('siswa.rekap');
+    Route::get('siswa/rekap', [SiswaRekapController::class, 'index'])->name('siswa.rekap');
 });
 
 Route::middleware(['auth', 'role:guru'])->group(function () {
@@ -37,6 +38,8 @@ Route::middleware(['auth', 'role:guru'])->group(function () {
 
     Route::get('guru/siswa', [KelolaSiswaController::class, 'index'])->name('guru.siswa');
     Route::patch('guru/siswa/{jadwal}/{siswa}', [KelolaSiswaController::class, 'update'])->name('guru.siswa.update');
+
+    Route::get('guru/rekap', [GuruRekapController::class, 'index'])->name('guru.rekap');
 });
 
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {

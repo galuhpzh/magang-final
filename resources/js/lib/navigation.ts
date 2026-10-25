@@ -13,8 +13,8 @@ import {
     operasional,
     pengguna,
 } from '@/routes/admin';
-import { scan, siswa as kelolaSiswa } from '@/routes/guru';
-import { absen, rekap } from '@/routes/siswa';
+import { rekap as rekapGuru, scan, siswa as kelolaSiswa } from '@/routes/guru';
+import { absen, rekap as rekapSiswa } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
 
 /**
@@ -37,7 +37,7 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                 },
                 {
                     title: 'Rekap',
-                    href: rekap(),
+                    href: rekapSiswa(),
                     icon: ChartColumn,
                 },
             ];
@@ -52,6 +52,11 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     title: 'Kelola Siswa',
                     href: kelolaSiswa(),
                     icon: Users,
+                },
+                {
+                    title: 'Rekap',
+                    href: rekapGuru(),
+                    icon: ChartColumn,
                 },
             ];
         case 'admin':
