@@ -28,7 +28,8 @@
     --radius-md: 10px; /* button, input */
     --radius-lg: 16px; /* card */
     --radius-xl: 24px; /* modal, bottom sheet, dock nav */
-    --radius-2xl: 24px;
+    --radius-2xl: 20px; /* kartu utama */
+    --radius-3xl: 28px; /* dock mengambang */
     --radius-full: 9999px; /* avatar, QR frame, dock aktif */
     --radius: 10px;
 
@@ -40,6 +41,20 @@
     --shadow-sm: 0 1px 2px rgba(28, 19, 51, 0.06);
     --shadow-md: 0 4px 12px rgba(28, 19, 51, 0.1);
     --shadow-lg: 0 12px 32px rgba(28, 19, 51, 0.14);
+    --shadow-card:
+        0 1px 2px rgba(28, 19, 51, 0.04),
+        0 12px 32px -16px rgba(41, 22, 111, 0.22);
+    --shadow-dock:
+        0 2px 6px rgba(28, 19, 51, 0.06),
+        0 20px 48px -16px rgba(41, 22, 111, 0.35);
+
+    /* Gradien brand — dipakai hemat untuk hero, QR, dan panel login */
+    --brand-gradient: linear-gradient(
+        135deg,
+        #29166f 0%,
+        #3b2596 48%,
+        #5b3fb8 100%
+    );
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -99,6 +114,7 @@
     /* Token tambahan khusus DESIGN.md yang tidak punya padanan shadcn */
     --color-surface: var(--surface);
     --color-surface-2: var(--surface-2);
+    --color-surface-elevated: var(--surface-elevated);
     --color-subtle: var(--subtle);
     --color-accent-hover: var(--accent-hover);
     --color-accent-soft: var(--accent-soft);
@@ -128,6 +144,33 @@
         --font-sans:
             'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
             'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    }
+
+    .bg-brand-gradient {
+        background-image: var(--brand-gradient);
+    }
+
+    .page-container {
+        width: 100%;
+        max-width: 80rem;
+        margin-inline: auto;
+        padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .page-container {
+            padding-inline: 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .page-container {
+            padding-inline: 2rem;
+        }
+    }
+
+    .pb-safe-dock {
+        padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
     }
 
     /* Skeleton shimmer — DESIGN.md §4: gradient surface-2 → border */
@@ -187,6 +230,7 @@
     --sidebar: #ffffff;
 
     --surface-2: #f0eef7;
+    --surface-elevated: #ffffff;
     --secondary: #f0eef7;
     --muted: #f0eef7;
 
@@ -255,6 +299,7 @@
     --sidebar: #1e1830;
 
     --surface-2: #271f3c;
+    --surface-elevated: #241d38;
     --secondary: #271f3c;
     --muted: #271f3c;
 
@@ -290,7 +335,17 @@
     --ring: #8b6fe8;
     --sidebar-ring: #8b6fe8;
 
-    /* Status semantik tetap memakai token terang (kotak badge tetap terbaca) */
+    /* Status semantik versi gelap — lembut tetapi tetap kontras */
+    --success: #4ade80;
+    --success-soft: #123321;
+    --warning: #fbbf24;
+    --warning-soft: #3a2a0a;
+    --error: #f87171;
+    --error-soft: #3b1418;
+    --info: #60a5fa;
+    --info-soft: #142743;
+    --sick: #c084fc;
+    --sick-soft: #2c1a3f;
 }
 
 @layer base {

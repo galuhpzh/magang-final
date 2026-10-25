@@ -20,19 +20,21 @@
 
 <div
     class={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-surface px-6 py-12 text-center',
+        'flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-surface/70 px-6 py-12 text-center',
         className,
     )}
 >
     <span
-        class="flex size-10 items-center justify-center rounded-full bg-accent-soft text-primary"
+        class="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-primary shadow-sm"
     >
-        <Icon class="size-5"></Icon>
+        <Icon class="size-6" />
     </span>
-    <div class="flex flex-col gap-1">
-        <p class="text-lg font-semibold text-foreground">{title}</p>
+    <div class="flex max-w-sm flex-col gap-1.5">
+        <p class="text-base font-semibold text-foreground">{title}</p>
         {#if description}
-            <p class="text-sm text-muted-foreground">{description}</p>
+            <p class="text-sm leading-relaxed text-muted-foreground">
+                {description}
+            </p>
         {/if}
     </div>
     {@render action?.()}

@@ -55,7 +55,7 @@
 
 <span
     class={cn(
-        'inline-flex h-6 w-fit items-center gap-1 rounded-sm px-2 text-xs font-medium whitespace-nowrap [&>svg]:size-3',
+        'inline-flex h-6 w-fit items-center gap-1 rounded-md border border-black/5 dark:border-white/10 px-2 text-xs font-semibold whitespace-nowrap [&>svg]:size-3.5',
         meta.class,
         className,
     )}
