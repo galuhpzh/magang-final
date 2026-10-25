@@ -16,12 +16,13 @@
     import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
     import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
     import Clock from '@lucide/svelte/icons/clock';
+    import CalendarClock from '@lucide/svelte/icons/calendar-clock';
     import RefreshCw from '@lucide/svelte/icons/refresh-cw';
     import TimerOff from '@lucide/svelte/icons/timer-off';
     import QRCode from 'qrcode';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import { Skeleton } from '@/components/ui/skeleton';
     import AbsenController from '@/actions/App/Http/Controllers/Siswa/AbsenController';
     import { status as statusRoute } from '@/actions/App/Http/Controllers/Siswa/AbsenController';
@@ -191,43 +192,73 @@
 
 <AppHead title="Absen" />
 
-<h1 class="sr-only">Absen</h1>
-
-<div class="mx-auto w-full max-w-md space-y-6">
-    <Heading
-        variant="small"
+<div class="mx-auto w-full max-w-2xl space-y-5">
+    <PageHeader
+        eyebrow="Kehadiran"
         title="Absen Mata Pelajaran"
-        description="Pilih mata pelajaran yang sedang berlangsung, lalu tunjukkan QR ke guru"
+        description="Pilih mata pelajaran yang sedang berlangsung, lalu tunjukkan QR ke guru."
+        icon={ClipboardCheck}
     />
 
     {#if jadwal.length === 0}
         <EmptyState
             icon={ClipboardCheck}
-            title="Tidak ada mata pelajaran aktif saat ini"
-            description="QR absensi bisa dibuat saat jam pelajaran berlangsung"
+            title="Belum ada mata pelajaran aktif"
+            description="QR absensi bisa dibuat saat jam pelajaran berlangsung. Coba kembali beberapa saat lagi."
         />
     {:else}
-        <section class="space-y-2">
-            <h2 class="text-sm font-medium text-muted-foreground">Mata pelajaran aktif</h2>
-            <div class="grid gap-2">
+        <section class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="text-sm font-semibold">Mata pelajaran aktif</h2>
+                <span
+                    class="rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                >
+                    {jadwal.length} jadwal
+                </span>
+            </div>
+            <div class="grid gap-2.5">
                 {#each jadwal as item (item.id)}
+                    {@const dipilih = terpilih === item.id}
                     <button
                         type="button"
-                        class="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-left transition-colors {terpilih ===
-                        item.id
-                            ? 'border-accent bg-accent-soft'
-                            : 'hover:bg-surface'}"
+                        class="group flex items-center gap-3 rounded-2xl border bg-card p-3.5 text-left shadow-sm transition-all duration-200 {dipilih
+                            ? 'border-primary/30 bg-accent-soft ring-2 ring-primary/15'
+                            : 'border-border/80 hover:border-primary/20 hover:bg-surface-2/40'}"
                         onclick={() => pilihJadwal(item.id)}
+                        aria-pressed={dipilih}
                         data-test="jadwal-aktif"
                     >
-                        <span class="min-w-0">
-                            <span class="block truncate font-medium">{item.mapel.nama}</span>
-                            <span class="block truncate text-sm text-muted-foreground">
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl {dipilih
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-accent-soft text-primary'}"
+                        >
+                            <CalendarClock class="size-5" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-semibold">
+                                {item.mapel.nama}
+                            </span>
+                            <span class="block truncate text-xs text-muted-foreground">
                                 {item.guru}
                             </span>
                         </span>
-                        <span class="shrink-0 font-mono text-xs text-muted-foreground">
-                            {item.jam_mulai}–{item.jam_selesai}
+                        <span class="shrink-0 text-right">
+                            <span
+                                class="block rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground"
+                            >
+                                {item.jam_mulai}–{item.jam_selesai}
+                            </span>
+                            {#if dipilih}
+                                <span
+                                    class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-primary"
+                                >
+                                    <span
+                                        class="size-1.5 rounded-full bg-success"
+                                    ></span>
+                                    Dipilih
+                                </span>
+                            {/if}
                         </span>
                     </button>
                 {/each}
@@ -236,29 +267,39 @@
 
         {#if terpilih !== null}
             <section
-                class="flex flex-col items-center gap-4 rounded-xl border bg-card p-6"
+                class="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-5 shadow-card sm:p-7"
                 data-test="kartu-qr"
             >
+                <div
+                    class="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-accent-soft/70 blur-2xl"
+                ></div>
+
                 {#if status === 'berhasil'}
-                    <div class="flex flex-col items-center gap-3 py-10 text-center">
+                    <div
+                        class="relative flex flex-col items-center gap-3 py-10 text-center"
+                    >
                         <span
-                            class="flex size-16 items-center justify-center rounded-full bg-success-soft text-success"
+                            class="flex size-16 items-center justify-center rounded-full bg-success-soft text-success ring-8 ring-success-soft/50"
                         >
                             <CheckCircle2 class="size-9" />
                         </span>
-                        <p class="text-lg font-semibold text-success">Absensi berhasil</p>
-                        <p class="text-sm text-muted-foreground">
+                        <p class="text-lg font-semibold text-success">
+                            Absensi berhasil
+                        </p>
+                        <p class="max-w-xs text-sm text-muted-foreground">
                             {waktuScan
                                 ? `Tercatat pukul ${waktuScan}`
                                 : 'Kehadiran Anda sudah dicatat guru'}
                         </p>
                     </div>
                 {:else if qrError}
-                    <div class="flex flex-col items-center gap-3 py-10 text-center">
+                    <div
+                        class="relative flex flex-col items-center gap-3 py-10 text-center"
+                    >
                         <p class="text-sm text-error">{qrError}</p>
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium"
+                            class="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors hover:bg-surface-2"
                             onclick={() => {
                                 qrError = null;
                                 router.reload({ only: ['absensi'] });
@@ -270,51 +311,84 @@
                         </button>
                     </div>
                 {:else if qrSvg}
-                    <div class="relative flex size-72 items-center justify-center">
-                        <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
-                            <circle
-                                cx="80"
-                                cy="80"
-                                r="70"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="4"
-                                class="text-border"
-                            />
-                            <circle
-                                cx="80"
-                                cy="80"
-                                r="70"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="4"
-                                stroke-linecap="round"
-                                stroke-dasharray={keliling}
-                                stroke-dashoffset={keliling * (1 - rasio)}
-                                class={sisa <= 10 ? 'text-warning' : 'text-accent'}
-                                style="transition: stroke-dashoffset 1s linear;"
-                            />
-                        </svg>
-                        <div class="size-56 overflow-hidden rounded-lg bg-white p-2">
-                            {@html qrSvg}
+                    <div class="relative flex flex-col items-center gap-5">
+                        <div class="text-center">
+                            <p
+                                class="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"
+                            >
+                                Tunjukkan ke guru
+                            </p>
+                            <p class="mt-1 text-sm font-medium">
+                                QR berlaku sekali pindai
+                            </p>
                         </div>
-                    </div>
 
-                    <div
-                        class="inline-flex items-center gap-2 rounded-md bg-warning-soft px-3 py-1 text-sm font-medium text-warning"
-                        data-test="badge-menunggu"
-                    >
-                        <Clock class="size-4" />
-                        Menunggu discan · {sisa} detik
-                    </div>
+                        <div
+                            class="relative flex size-64 items-center justify-center sm:size-72"
+                        >
+                            <svg
+                                class="absolute inset-0 size-full -rotate-90"
+                                viewBox="0 0 160 160"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="80"
+                                    cy="80"
+                                    r="70"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                    class="text-border"
+                                />
+                                <circle
+                                    cx="80"
+                                    cy="80"
+                                    r="70"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                    stroke-linecap="round"
+                                    stroke-dasharray={keliling}
+                                    stroke-dashoffset={keliling * (1 - rasio)}
+                                    class={sisa <= 10
+                                        ? 'text-warning'
+                                        : 'text-accent'}
+                                    style="transition: stroke-dashoffset 1s linear;"
+                                />
+                            </svg>
+                            <div
+                                class="size-48 overflow-hidden rounded-2xl bg-white p-2.5 shadow-md ring-1 ring-border sm:size-56"
+                            >
+                                {@html qrSvg}
+                            </div>
+                        </div>
 
-                    <p class="text-center text-xs text-muted-foreground">
-                        QR diperbarui otomatis setiap {masa_berlaku} detik selama halaman terbuka.
-                    </p>
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold {sisa <=
+                            10
+                                ? 'bg-error-soft text-error'
+                                : 'bg-warning-soft text-warning'}"
+                            data-test="badge-menunggu"
+                        >
+                            <Clock class="size-4" />
+                            Menunggu discan · {sisa} detik
+                        </div>
+
+                        <p
+                            class="max-w-xs text-center text-xs leading-relaxed text-muted-foreground"
+                        >
+                            QR diperbarui otomatis setiap {masa_berlaku} detik
+                            selama halaman ini terbuka.
+                        </p>
+                    </div>
                 {:else}
-                    <div class="flex flex-col items-center gap-3 py-10 text-center">
-                        <Skeleton class="size-56 rounded-lg" />
-                        <p class="text-sm text-muted-foreground">Menyiapkan QR…</p>
+                    <div
+                        class="relative flex flex-col items-center gap-3 py-10 text-center"
+                    >
+                        <Skeleton class="size-56 rounded-2xl" />
+                        <p class="text-sm text-muted-foreground">
+                            Menyiapkan QR…
+                        </p>
                     </div>
                 {/if}
             </section>
