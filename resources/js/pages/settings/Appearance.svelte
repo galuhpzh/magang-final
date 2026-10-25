@@ -4,7 +4,7 @@
     export const layout = {
         breadcrumbs: [
             {
-                title: 'Appearance settings',
+                title: 'Pengaturan tampilan',
                 href: editAppearance(),
             },
         ],
@@ -14,18 +14,16 @@
 <script lang="ts">
     import AppearanceTabs from '@/components/AppearanceTabs.svelte';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
 </script>
 
-<AppHead title="Appearance settings" />
-
-<h1 class="sr-only">Appearance settings</h1>
+<AppHead title="Pengaturan tampilan" />
 
 <div class="space-y-6">
-    <Heading
-        variant="small"
-        title="Appearance settings"
-        description="Update the appearance settings for your account"
-    />
+    <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-tight">Tampilan</h2>
+        <p class="text-sm text-muted-foreground">
+            Pilih tema terang, gelap, atau ikuti pengaturan perangkat.
+        </p>
+    </div>
     <AppearanceTabs />
 </div>

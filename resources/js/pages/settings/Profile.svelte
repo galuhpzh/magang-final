@@ -15,7 +15,6 @@
     import { Form, page } from '@inertiajs/svelte';
     import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
@@ -28,12 +27,14 @@
 
 <h1 class="sr-only">Pengaturan profil</h1>
 
-<div class="flex flex-col space-y-6">
-    <Heading
-        variant="small"
-        title="Profil"
-        description="Perbarui nama Anda. Email bersifat opsional dan tidak dipakai untuk login."
-    />
+<div class="space-y-6">
+    <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-tight">Profil</h2>
+        <p class="text-sm text-muted-foreground">
+            Perbarui nama Anda. Email bersifat opsional dan tidak dipakai untuk
+            login.
+        </p>
+    </div>
 
     <Form
         {...ProfileController.update.form()}
@@ -46,7 +47,7 @@
                 <Input
                     id="name"
                     name="name"
-                    class="mt-1 block w-full"
+                    class="mt-1 h-11 w-full"
                     value={user.name}
                     required
                     autocomplete="name"

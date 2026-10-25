@@ -15,7 +15,6 @@
     import { Form } from '@inertiajs/svelte';
     import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
     import AppHead from '@/components/AppHead.svelte';
-    import Heading from '@/components/Heading.svelte';
     import InputError from '@/components/InputError.svelte';
     import PasswordInput from '@/components/PasswordInput.svelte';
     import { Button } from '@/components/ui/button';
@@ -29,11 +28,13 @@
 <h1 class="sr-only">Pengaturan keamanan</h1>
 
 <div class="space-y-6">
-    <Heading
-        variant="small"
-        title="Ganti kata sandi"
-        description="Gunakan kata sandi yang panjang dan sulit ditebak agar akun Anda aman"
-    />
+    <div class="space-y-1">
+        <h2 class="text-lg font-semibold tracking-tight">Ganti kata sandi</h2>
+        <p class="text-sm text-muted-foreground">
+            Gunakan kata sandi yang panjang dan sulit ditebak agar akun Anda
+            aman.
+        </p>
+    </div>
 
     <Form
         {...SecurityController.update.form()}
@@ -48,7 +49,7 @@
                 <PasswordInput
                     id="current_password"
                     name="current_password"
-                    class="mt-1 block w-full"
+                    class="mt-1 h-11 w-full"
                     autocomplete="current-password"
                     placeholder="Kata sandi saat ini"
                 />
@@ -60,7 +61,7 @@
                 <PasswordInput
                     id="password"
                     name="password"
-                    class="mt-1 block w-full"
+                    class="mt-1 h-11 w-full"
                     autocomplete="new-password"
                     placeholder="Kata sandi baru"
                     passwordrules={passwordRules}
@@ -73,7 +74,7 @@
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
-                    class="mt-1 block w-full"
+                    class="mt-1 h-11 w-full"
                     autocomplete="new-password"
                     placeholder="Ulangi kata sandi baru"
                     passwordrules={passwordRules}
