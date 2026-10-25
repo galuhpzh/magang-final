@@ -1,5 +1,6 @@
 import BookOpen from '@lucide/svelte/icons/book-open';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
+import ChartColumn from '@lucide/svelte/icons/chart-column';
 import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 import Cog from '@lucide/svelte/icons/cog';
 import Layers from '@lucide/svelte/icons/layers';
@@ -12,8 +13,8 @@ import {
     operasional,
     pengguna,
 } from '@/routes/admin';
-import { scan, siswa as kelolaSiswa } from '@/routes/guru';
-import { absen } from '@/routes/siswa';
+import { rekap as rekapGuru, scan, siswa as kelolaSiswa } from '@/routes/guru';
+import { absen, rekap as rekapSiswa } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
 
 /**
@@ -34,6 +35,11 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     href: absen(),
                     icon: ClipboardCheck,
                 },
+                {
+                    title: 'Rekap',
+                    href: rekapSiswa(),
+                    icon: ChartColumn,
+                },
             ];
         case 'guru':
             return [
@@ -46,6 +52,11 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     title: 'Kelola Siswa',
                     href: kelolaSiswa(),
                     icon: Users,
+                },
+                {
+                    title: 'Rekap',
+                    href: rekapGuru(),
+                    icon: ChartColumn,
                 },
             ];
         case 'admin':
