@@ -20,10 +20,10 @@
     import Users from '@lucide/svelte/icons/users';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import SectionCard from '@/components/SectionCard.svelte';
     import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
-    import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
     import { Label } from '@/components/ui/label';
     import { Skeleton } from '@/components/ui/skeleton';
     import { rekap as rekapUrl } from '@/routes/guru';
@@ -180,18 +180,17 @@
 
 <AppHead title="Rekap Kehadiran" />
 
-<h1 class="sr-only">Rekap Kehadiran Guru</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Kehadiran"
         title="Rekap Kehadiran"
-        description="Pantau kehadiran siswa pada mata pelajaran yang Anda ampu atau kelas yang Anda walikan"
+        description="Pantau kehadiran siswa pada mata pelajaran yang Anda ampu atau kelas yang Anda walikan."
+        icon={ChartColumn}
     />
 
     {#if is_wali_kelas}
         <div
-            class="flex flex-wrap gap-2 rounded-xl border bg-surface-2 p-1"
+            class="flex flex-wrap gap-1.5 rounded-2xl border border-border/80 bg-surface-2 p-1.5"
             role="tablist"
             aria-label="Jenis rekap"
         >
@@ -212,8 +211,10 @@
         </div>
     {/if}
 
-    <Card>
-        <CardContent class="pt-6">
+    <SectionCard
+        title="Filter periode"
+        description="Pilih rentang tanggal, kelas, dan mata pelajaran."
+    >
             <form
                 class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end"
                 onsubmit={terapkanFilter}
@@ -225,7 +226,7 @@
                         id="filter-dari"
                         type="date"
                         bind:value={dari}
-                        class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                        class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                         data-test="filter-dari"
                     />
                 </div>
@@ -236,7 +237,7 @@
                         id="filter-sampai"
                         type="date"
                         bind:value={sampai}
-                        class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                        class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                         data-test="filter-sampai"
                     />
                 </div>
@@ -246,7 +247,7 @@
                     <select
                         id="filter-kelas"
                         bind:value={kelasTerpilih}
-                        class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                        class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                         data-test="filter-kelas"
                     >
                         <option value="">Semua kelas</option>
@@ -261,7 +262,7 @@
                     <select
                         id="filter-mapel"
                         bind:value={mapelTerpilih}
-                        class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                        class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                         data-test="filter-mapel"
                     >
                         <option value="">Semua mata pelajaran</option>
@@ -285,8 +286,7 @@
                     </Button>
                 </div>
             </form>
-        </CardContent>
-    </Card>
+    </SectionCard>
 
     {#if memuat}
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
@@ -297,10 +297,10 @@
         <Skeleton class="h-80 rounded-xl" />
     {:else}
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan rekap">
-            <div class="rounded-xl border bg-card p-4">
+            <div class="rounded-2xl border border-border/80 bg-card p-4 shadow-card">
                 <div class="flex items-center gap-3">
                     <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary"
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-primary"
                     >
                         <ClipboardList class="size-5" />
                     </span>
@@ -310,10 +310,10 @@
                     </div>
                 </div>
             </div>
-            <div class="rounded-xl border bg-card p-4">
+            <div class="rounded-2xl border border-border/80 bg-card p-4 shadow-card">
                 <div class="flex items-center gap-3">
                     <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary"
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-primary"
                     >
                         <Users class="size-5" />
                     </span>
@@ -323,10 +323,10 @@
                     </div>
                 </div>
             </div>
-            <div class="rounded-xl border bg-card p-4">
+            <div class="rounded-2xl border border-border/80 bg-card p-4 shadow-card">
                 <div class="flex items-center gap-3">
                     <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary"
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-primary"
                     >
                         <ChartColumn class="size-5" />
                     </span>
@@ -336,10 +336,10 @@
                     </div>
                 </div>
             </div>
-            <div class="rounded-xl border bg-card p-4">
+            <div class="rounded-2xl border border-border/80 bg-card p-4 shadow-card">
                 <div class="flex items-center gap-3">
                     <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-soft text-success"
+                        class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success"
                     >
                         <Percent class="size-5" />
                     </span>
@@ -353,12 +353,10 @@
             </div>
         </section>
 
-        <Card>
-            <CardHeader class="flex-row items-center gap-2">
-                <ChartColumn class="size-4 text-muted-foreground" />
-                <CardTitle>Matriks Kehadiran</CardTitle>
-            </CardHeader>
-            <CardContent>
+        <SectionCard
+            title="Matriks Kehadiran"
+            description="Status setiap siswa pada pertemuan yang tercatat."
+        >
                 {#if kolom.length === 0}
                     <EmptyState
                         icon={ChartColumn}
@@ -372,9 +370,9 @@
                         description="Kelas pada filter ini belum memiliki anggota siswa."
                     />
                 {:else}
-                    <div class="hidden overflow-x-auto rounded-lg border md:block">
+                    <div class="hidden overflow-x-auto rounded-xl border border-border/80 md:block">
                         <table class="w-full text-sm" data-test="matriks-rekap">
-                            <thead class="border-b bg-surface-2 text-left">
+                            <thead class="border-b bg-surface-2/70 text-left text-xs tracking-wide text-muted-foreground uppercase">
                                 <tr>
                                     <th
                                         class="sticky left-0 z-10 min-w-56 bg-surface-2 px-4 py-3 font-medium"
@@ -420,7 +418,7 @@
 
                     <div class="grid gap-3 md:hidden" data-test="kartu-rekap">
                         {#each baris as siswa (siswa.id)}
-                            <article class="rounded-xl border bg-card p-4">
+                            <article class="rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
                                 <div class="min-w-0">
                                     <p class="font-medium">{siswa.nama}</p>
                                     <p class="font-mono text-xs text-muted-foreground">
@@ -449,7 +447,6 @@
                         {/each}
                     </div>
                 {/if}
-            </CardContent>
-        </Card>
+        </SectionCard>
     {/if}
 </div>

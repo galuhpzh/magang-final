@@ -26,7 +26,9 @@
     import Keyboard from '@lucide/svelte/icons/keyboard';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import StatCard from '@/components/StatCard.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import SectionCard from '@/components/SectionCard.svelte';
     import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
@@ -200,19 +202,18 @@
 
 <AppHead title="Scan QR" />
 
-<h1 class="sr-only">Scan QR</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Kehadiran"
         title="Scan QR Absensi"
-        description="Arahkan kamera ke QR siswa, atau masukkan token secara manual"
+        description="Arahkan kamera ke QR siswa, atau masukkan token secara manual."
+        icon={ScanLine}
     />
 
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
         <section class="space-y-3">
             <div
-                class="relative aspect-3/4 overflow-hidden rounded-xl border bg-foreground"
+                class="relative aspect-3/4 overflow-hidden rounded-3xl border border-border/70 bg-foreground shadow-card"
                 data-test="viewfinder"
             >
                 <video
@@ -290,23 +291,26 @@
 
         <aside class="space-y-4">
             <section class="grid gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border bg-card p-4">
-                    <p class="text-sm text-muted-foreground">Siswa discan hari ini</p>
-                    <p class="mt-1 text-3xl font-semibold tabular-nums" data-test="total-scan">
-                        {total}
-                    </p>
+                <div data-test="total-scan">
+                    <StatCard
+                        label="Siswa discan hari ini"
+                        value={total}
+                        icon={CheckCircle2}
+                        tone="success"
+                    />
                 </div>
-                <div class="rounded-xl border bg-card p-4">
-                    <p class="text-sm text-muted-foreground">Batas terlambat</p>
-                    <p class="mt-1 font-semibold">
-                        {toleransi_menit} menit setelah jam mulai
-                    </p>
-                </div>
+                <StatCard
+                    label="Batas terlambat"
+                    value={`${toleransi_menit} menit`}
+                    hint="Setelah jam pelajaran dimulai"
+                    icon={Clock}
+                    tone="warning"
+                />
             </section>
 
             {#if hasilTerakhir}
                 <section
-                    class="rounded-xl border p-4 {hasilTerakhir.berhasil
+                    class="rounded-2xl border p-4 {hasilTerakhir.berhasil
                         ? 'border-success/30 bg-success-soft'
                         : 'border-error/30 bg-error-soft'}"
                     data-test="hasil-scan"
@@ -352,11 +356,10 @@
                 </section>
             {/if}
 
-            <section class="rounded-xl border bg-card p-4">
-                <div class="mb-3 flex items-center gap-2">
-                    <Keyboard class="size-4 text-muted-foreground" />
-                    <h2 class="text-sm font-medium">Input token manual</h2>
-                </div>
+            <SectionCard
+                title="Input token manual"
+                description="Tempel token yang diberikan siswa bila kamera bermasalah."
+            >
                 <form class="flex flex-col gap-2 sm:flex-row" onsubmit={kirimManual}>
                     <Input
                         bind:value={tokenManual}
@@ -379,10 +382,10 @@
                         Proses
                     </Button>
                 </form>
-            </section>
+            </SectionCard>
 
-            <section class="space-y-2">
-                <h2 class="text-sm font-medium text-muted-foreground">Jadwal Anda hari ini</h2>
+            <section class="space-y-2.5">
+                <h2 class="text-sm font-semibold">Jadwal Anda hari ini</h2>
 
                 {#if daftarJadwal.length === 0}
                     <EmptyState
@@ -394,7 +397,7 @@
                     <div class="grid gap-2">
                         {#each daftarJadwal as item (item.id)}
                             <article
-                                class="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3"
+                                class="flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-sm"
                                 class:border-accent={terpilih?.id === item.id}
                                 class:bg-accent-soft={terpilih?.id === item.id}
                                 data-test="jadwal-guru"
@@ -406,7 +409,7 @@
                                     </p>
                                 </div>
                                 <span
-                                    class="shrink-0 rounded-sm bg-surface-2 px-2 py-1 text-xs font-medium text-muted-foreground"
+                                    class="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted-foreground"
                                 >
                                     {item.jumlah_discan} siswa
                                 </span>

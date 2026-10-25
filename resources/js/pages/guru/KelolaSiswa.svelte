@@ -20,7 +20,8 @@
     import Users from '@lucide/svelte/icons/users';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
+    import SectionCard from '@/components/SectionCard.svelte';
     import InputError from '@/components/InputError.svelte';
     import StatusBadge from '@/components/StatusBadge.svelte';
     import { Button } from '@/components/ui/button';
@@ -127,19 +128,22 @@
 
 <AppHead title="Kelola Siswa" />
 
-<h1 class="sr-only">Kelola Status Siswa</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Kehadiran"
         title="Kelola Status Siswa"
-        description="Perbarui kehadiran siswa untuk jadwal yang Anda ampu atau kelas yang Anda walikan"
-    />
-
-    <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <CalendarDays class="size-4" />
-        <span>{tanggal}</span>
-    </div>
+        description="Perbarui kehadiran siswa untuk jadwal yang Anda ampu atau kelas yang Anda walikan."
+        icon={Users}
+    >
+        {#snippet actions()}
+            <span
+                class="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm"
+            >
+                <CalendarDays class="size-3.5 text-primary" />
+                {tanggal}
+            </span>
+        {/snippet}
+    </PageHeader>
 
     {#if kelas.length === 0}
         <EmptyState
@@ -148,12 +152,19 @@
             description="Jadwal mengajar atau kelas yang Anda walikan tidak memiliki sesi pada hari ini."
         />
     {:else}
-        <section class="grid gap-3 sm:grid-cols-2" aria-label="Filter kelas dan jadwal">
+        <SectionCard
+            title="Filter kelas dan jadwal"
+            description="Pilih kelas dan sesi jadwal yang ingin dikelola."
+        >
+        <div
+            class="grid gap-3 sm:grid-cols-2"
+            aria-label="Filter kelas dan jadwal"
+        >
             <div class="grid gap-2">
                 <Label for="filter-kelas">Kelas</Label>
                 <select
                     id="filter-kelas"
-                    class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                    class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     value={filters.kelas ?? ''}
                     onchange={gantiKelas}
                     data-test="filter-kelas"
@@ -168,7 +179,7 @@
                 <Label for="filter-jadwal">Jadwal</Label>
                 <select
                     id="filter-jadwal"
-                    class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                    class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     value={filters.jadwal ?? ''}
                     onchange={gantiJadwal}
                     disabled={jadwal.length === 0}
@@ -181,10 +192,11 @@
                     {/each}
                 </select>
             </div>
-        </section>
+        </div>
+        </SectionCard>
 
         {#if terpilih}
-            <section class="rounded-xl border bg-card p-4">
+            <section class="rounded-2xl border border-border/80 bg-card p-4 shadow-card">
                 <div class="flex items-start gap-3">
                     <span
                         class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary"
@@ -198,7 +210,7 @@
                         </p>
                     </div>
                     <span
-                        class="ml-auto shrink-0 rounded-sm bg-surface-2 px-2 py-1 text-xs font-medium text-muted-foreground"
+                        class="ml-auto shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted-foreground"
                     >
                         {siswa.length} siswa
                     </span>
@@ -212,9 +224,9 @@
                     description="Data siswa akan tampil setelah admin menambahkan anggota kelas."
                 />
             {:else}
-                <section class="hidden overflow-hidden rounded-xl border bg-card md:block">
+                <section class="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card md:block">
                     <table class="w-full text-sm">
-                        <thead class="border-b bg-surface-2 text-left">
+                        <thead class="border-b bg-surface-2/70 text-left text-xs tracking-wide text-muted-foreground uppercase">
                             <tr>
                                 <th class="px-4 py-3 font-medium">NIS</th>
                                 <th class="px-4 py-3 font-medium">Nama</th>
@@ -275,7 +287,7 @@
                 <div class="grid gap-3 md:hidden">
                     {#each siswa as item (item.id)}
                         <article
-                            class="rounded-xl border bg-card p-4"
+                            class="rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
                             data-test="kartu-siswa"
                         >
                             <div class="flex items-start justify-between gap-3">
@@ -357,7 +369,7 @@
                         <select
                             id="ubah-status"
                             name="status"
-                            class="h-9 rounded-md border border-input bg-card px-3 text-sm"
+                            class="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm"
                             value={pilih?.status ?? 'hadir'}
                             required
                             data-test="input-status"
