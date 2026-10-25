@@ -21,7 +21,10 @@
 </script>
 
 <SidebarGroup class="px-2 py-0">
-    <SidebarGroupLabel>Menu</SidebarGroupLabel>
+    <SidebarGroupLabel
+        class="px-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        >Menu</SidebarGroupLabel
+    >
     <SidebarMenu>
         {#each items as item (toUrl(item.href))}
             <SidebarMenuItem>

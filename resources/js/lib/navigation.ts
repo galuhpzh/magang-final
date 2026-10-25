@@ -5,6 +5,7 @@ import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 import Cog from '@lucide/svelte/icons/cog';
 import Layers from '@lucide/svelte/icons/layers';
 import ScanLine from '@lucide/svelte/icons/scan-line';
+import UserRound from '@lucide/svelte/icons/user-round';
 import Users from '@lucide/svelte/icons/users';
 import {
     jadwal,
@@ -14,17 +15,18 @@ import {
     pengguna,
 } from '@/routes/admin';
 import { rekap as rekapGuru, scan, siswa as kelolaSiswa } from '@/routes/guru';
+import { edit as editProfile } from '@/routes/profile';
 import { absen, rekap as rekapSiswa } from '@/routes/siswa';
 import type { NavItem, Peran } from '@/types';
 
+const akunItem: NavItem = {
+    title: 'Akun',
+    href: editProfile(),
+    icon: UserRound,
+};
+
 /**
- * Menu navigasi utama (sidebar desktop + dock mobile) per role — DESIGN.md §2.5.
- *
- * Tiap role hanya melihat halaman rumahnya (ISSUE.md Phase 1a):
- * siswa → Absen, guru → Scan QR, admin/superadmin → Pengguna.
- * Fase berikutnya menambah item lain sesuai cakupan role:
- * siswa → Riwayat; guru → Rekap; wali kelas → Rekap kelas;
- * admin → Data Master, Jadwal, Laporan.
+ * Menu navigasi utama untuk sidebar desktop per role.
  */
 export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
     switch (peran) {
@@ -40,6 +42,7 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     href: rekapSiswa(),
                     icon: ChartColumn,
                 },
+                akunItem,
             ];
         case 'guru':
             return [
@@ -58,6 +61,7 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     href: rekapGuru(),
                     icon: ChartColumn,
                 },
+                akunItem,
             ];
         case 'admin':
         case 'superadmin':
@@ -82,6 +86,64 @@ export function navItemsForRole(peran: Peran | null | undefined): NavItem[] {
                     href: jadwal(),
                     icon: CalendarDays,
                 },
+                {
+                    title: 'Operasional',
+                    href: operasional(),
+                    icon: Cog,
+                },
+                akunItem,
+            ];
+        default:
+            return [];
+    }
+}
+
+/**
+ * Item yang tampil langsung di dock mobile.
+ *
+ * Maksimal empat item agar label tetap nyaman disentuh; item lain
+ * dipindahkan ke sheet "Lainnya" lewat overflowNavItemsForRole().
+ */
+export function mobileNavItemsForRole(
+    peran: Peran | null | undefined,
+): NavItem[] {
+    switch (peran) {
+        case 'siswa':
+            return [
+                { title: 'Absen', href: absen(), icon: ClipboardCheck },
+                { title: 'Rekap', href: rekapSiswa(), icon: ChartColumn },
+                akunItem,
+            ];
+        case 'guru':
+            return [
+                { title: 'Scan', href: scan(), icon: ScanLine },
+                { title: 'Siswa', href: kelolaSiswa(), icon: Users },
+                { title: 'Rekap', href: rekapGuru(), icon: ChartColumn },
+                akunItem,
+            ];
+        case 'admin':
+        case 'superadmin':
+            return [
+                { title: 'Pengguna', href: pengguna(), icon: Users },
+                { title: 'Kelas', href: kelas(), icon: Layers },
+                { title: 'Mapel', href: mataPelajaran(), icon: BookOpen },
+                { title: 'Jadwal', href: jadwal(), icon: CalendarDays },
+            ];
+        default:
+            return [];
+    }
+}
+
+/**
+ * Item yang masuk ke sheet "Lainnya" pada dock mobile.
+ */
+export function overflowNavItemsForRole(
+    peran: Peran | null | undefined,
+): NavItem[] {
+    switch (peran) {
+        case 'admin':
+        case 'superadmin':
+            return [
                 {
                     title: 'Operasional',
                     href: operasional(),

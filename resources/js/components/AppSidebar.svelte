@@ -32,8 +32,8 @@
     const mainNavItems = $derived<NavItem[]>(navItemsForRole(peran));
 </script>
 
-<Sidebar collapsible="icon" variant="inset">
-    <SidebarHeader>
+<Sidebar collapsible="icon" variant="inset" class="border-sidebar-border/60">
+    <SidebarHeader class="border-b border-sidebar-border/60 pb-3">
         <SidebarMenu>
             <SidebarMenuItem>
                 <SidebarMenuButton size="lg" asChild>
@@ -55,7 +55,7 @@
         <NavMain items={mainNavItems} />
     </SidebarContent>
 
-    <SidebarFooter>
+    <SidebarFooter class="border-t border-sidebar-border/60 pt-3">
         <NavUser />
     </SidebarFooter>
 </Sidebar>

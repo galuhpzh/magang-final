@@ -16,7 +16,7 @@
 </script>
 
 {#if variant === 'sidebar'}
-    <SidebarInset class={cn('pb-20 md:pb-0', className)}>
+    <SidebarInset class={cn('min-h-svh', className)}>
         {@render children?.()}
     </SidebarInset>
 {:else}
