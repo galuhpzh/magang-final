@@ -24,10 +24,11 @@
     import UserCheck from '@lucide/svelte/icons/user-check';
     import UserRound from '@lucide/svelte/icons/user-round';
     import UserX from '@lucide/svelte/icons/user-x';
+    import Users from '@lucide/svelte/icons/users';
     import X from '@lucide/svelte/icons/x';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import InputError from '@/components/InputError.svelte';
     import PasswordInput from '@/components/PasswordInput.svelte';
     import { Button } from '@/components/ui/button';
@@ -141,25 +142,29 @@
 
 <AppHead title="Pengguna" />
 
-<h1 class="sr-only">Pengguna</h1>
-
-<div class="space-y-4">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <Heading
-            variant="small"
-            title="Data Pengguna"
-            description={tab === 'siswa'
-                ? 'Daftar siswa beserta kelas dan status aktif'
-                : 'Daftar guru beserta mata pelajaran yang diampu'}
-        />
-        <Button type="button" class="w-full sm:w-auto" onclick={bukaTambah} data-test="tambah-pengguna">
-            <Plus class="size-4" />
-            Tambah {tab === 'siswa' ? 'Siswa' : 'Guru'}
-        </Button>
-    </div>
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Manajemen"
+        title="Data Pengguna"
+        description={tab === 'siswa'
+            ? 'Daftar siswa beserta kelas dan status aktif.'
+            : 'Daftar guru beserta mata pelajaran yang diampu.'}
+        icon={Users}
+    >
+        {#snippet actions()}
+            <Button
+                type="button"
+                onclick={bukaTambah}
+                data-test="tambah-pengguna"
+            >
+                <Plus class="size-4" />
+                Tambah {tab === 'siswa' ? 'Siswa' : 'Guru'}
+            </Button>
+        {/snippet}
+    </PageHeader>
 
     <div
-        class="inline-flex w-full gap-1 rounded-lg border bg-card p-1 sm:w-auto"
+        class="inline-flex w-full gap-1 rounded-2xl border border-border/80 bg-card p-1.5 shadow-sm sm:w-auto"
         role="tablist"
         aria-label="Tab pengguna"
     >
@@ -167,7 +172,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'siswa'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'siswa'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -181,7 +186,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'guru'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'guru'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -205,7 +210,7 @@
                 placeholder={tab === 'siswa'
                     ? 'Cari nama atau NIS…'
                     : 'Cari nama atau NIP…'}
-                class="pl-9"
+                class="h-11 pl-9"
                 data-test="input-cari-pengguna"
             />
         </div>
@@ -234,9 +239,9 @@
                     : 'Guru akan tampil di sini setelah ditambahkan'}
         />
     {:else}
-        <div class="hidden overflow-hidden rounded-lg border bg-card md:block">
+        <div class="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card md:block">
             <table class="w-full text-left text-sm">
-                <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                <thead class="border-b bg-surface-2/70 text-xs tracking-wide text-muted-foreground uppercase">
                     <tr>
                         <th class="px-4 py-3 font-medium">Nama</th>
                         <th class="px-4 py-3 font-medium">{tab === 'siswa' ? 'NIS' : 'NIP'}</th>
@@ -338,7 +343,7 @@
         <div class="space-y-3 md:hidden">
             {#each pengguna.data as penggunaItem (penggunaItem.id)}
                 <div
-                    class="space-y-2 rounded-lg border bg-card p-3"
+                    class="space-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
                     data-test="kartu-pengguna"
                 >
                     <div class="flex items-start justify-between gap-2">

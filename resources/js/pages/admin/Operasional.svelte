@@ -18,9 +18,10 @@
     import Plus from '@lucide/svelte/icons/plus';
     import Trash2 from '@lucide/svelte/icons/trash-2';
     import Undo2 from '@lucide/svelte/icons/undo-2';
+    import Cog from '@lucide/svelte/icons/cog';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import {
@@ -106,25 +107,24 @@
 
 <AppHead title="Operasional Sekolah" />
 
-<h1 class="sr-only">Operasional Sekolah</h1>
-
-<div class="space-y-6">
-    <Heading
-        variant="small"
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Operasional"
         title={tab === 'jam'
             ? 'Jam Default Sekolah'
             : tab === 'libur'
               ? 'Hari Libur Sekolah'
               : 'Dispensasi Jam Pulang'}
         description={tab === 'jam'
-            ? 'Jam masuk/pulang global; kelas boleh memakai jam khusus'
+            ? 'Atur jam masuk dan pulang global. Kelas dapat memakai jam khusus.'
             : tab === 'libur'
-              ? 'Daftar hari libur yang berlaku untuk seluruh sekolah'
-              : 'Pengecualian jam pulang per tanggal untuk kelas tertentu atau semua kelas'}
+              ? 'Kelola daftar hari libur yang berlaku untuk seluruh sekolah.'
+              : 'Atur pengecualian jam pulang per tanggal untuk kelas tertentu.'}
+        icon={Cog}
     />
 
     <div
-        class="inline-flex w-full gap-1 rounded-lg border bg-card p-1 sm:w-auto"
+        class="inline-flex w-full gap-1 rounded-2xl border border-border/80 bg-card p-1.5 shadow-sm sm:w-auto"
         role="tablist"
         aria-label="Tab operasional"
     >
@@ -132,7 +132,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'jam'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'jam'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -145,7 +145,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'libur'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'libur'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -158,7 +158,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'dispensasi'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'dispensasi'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -170,7 +170,7 @@
     </div>
 
     {#if tab === 'jam'}
-    <section class="max-w-md space-y-4 rounded-lg border bg-card p-4">
+    <section class="max-w-md space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-card">
         <h2 class="font-medium">Jam default global</h2>
         <Form
             {...OperasionalController.updatePengaturan.form()}

@@ -18,7 +18,7 @@
     import Trash2 from '@lucide/svelte/icons/trash-2';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import {
@@ -69,6 +69,7 @@
     ] as const;
 
     let dialogTambah = $state(false);
+    let hariAktif = $state<(typeof hari)[number]['value']>('senin');
     let editing = $state<Slot | null>(null);
     let hapus = $state<Slot | null>(null);
     let form = $state({
@@ -142,27 +143,27 @@
 
 <AppHead title="Jadwal Pelajaran" />
 
-<h1 class="sr-only">Jadwal Pelajaran</h1>
-
-<div class="space-y-4">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <Heading
-            variant="small"
-            title="Jadwal Pelajaran"
-            description="Grid jadwal mingguan per kelas (hari × jam)"
-        />
-        <Button type="button" class="w-full sm:w-auto" onclick={() => bukaTambah()}>
-            <Plus class="size-4" />
-            Tambah Jadwal
-        </Button>
-    </div>
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Manajemen"
+        title="Jadwal Pelajaran"
+        description="Grid jadwal mingguan per kelas berdasarkan hari dan jam."
+        icon={CalendarDays}
+    >
+        {#snippet actions()}
+            <Button type="button" onclick={() => bukaTambah()}>
+                <Plus class="size-4" />
+                Tambah Jadwal
+            </Button>
+        {/snippet}
+    </PageHeader>
 
     <div class="grid w-full gap-2 sm:max-w-xs">
         <Label for="pilih-kelas-jadwal">Kelas</Label>
         <select
             id="pilih-kelas-jadwal"
             data-test="pilih-kelas-jadwal"
-            class="border-input flex h-9 w-full items-center rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex h-11 w-full items-center rounded-lg border border-input bg-card px-3 py-1 text-sm transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             value={filters.kelas ?? ''}
             onchange={pilihKelas}
         >
@@ -179,9 +180,11 @@
             description="Klik kotak kosong pada grid atau tombol Tambah Jadwal untuk mengisi jadwal kelas ini"
         />
     {:else}
-        <div class="overflow-x-auto rounded-lg border bg-card">
+        <div
+            class="hidden overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-card md:block"
+        >
             <table class="w-full min-w-[720px] border-collapse text-left text-sm">
-                <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                <thead class="border-b bg-surface-2/70 text-xs tracking-wide text-muted-foreground uppercase">
                     <tr>
                         <th class="w-28 px-3 py-3 font-medium">Jam</th>
                         {#each hari as hariItem (hariItem.value)}
@@ -243,6 +246,80 @@
                     {/each}
                 </tbody>
             </table>
+        </div>
+
+        <div class="space-y-3 md:hidden">
+            <div
+                class="flex gap-1.5 overflow-x-auto pb-1"
+                role="tablist"
+                aria-label="Pilih hari"
+            >
+                {#each hari as hariItem (hariItem.value)}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={hariAktif === hariItem.value}
+                        class="min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors {hariAktif ===
+                        hariItem.value
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-surface-2 text-muted-foreground'}"
+                        onclick={() => (hariAktif = hariItem.value)}
+                    >
+                        {hariItem.label}
+                    </button>
+                {/each}
+            </div>
+
+            <div class="space-y-2">
+                {#each jadwal.filter((slot) => slot.hari === hariAktif).sort((a, b) => a.jam_mulai.localeCompare(b.jam_mulai)) as slot (slot.id)}
+                    <button
+                        type="button"
+                        class="flex w-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-3.5 text-left shadow-sm"
+                        onclick={() => bukaEdit(slot)}
+                    >
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-primary"
+                        >
+                            <CalendarDays class="size-4" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-semibold">
+                                {slot.mapel.nama}
+                            </span>
+                            <span
+                                class="block truncate text-xs text-muted-foreground"
+                            >
+                                {slot.guru.name} · {slot.mapel.kode}
+                            </span>
+                        </span>
+                        <span
+                            class="shrink-0 rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                        >
+                            {jamSingkat(slot.jam_mulai)}–{jamSingkat(
+                                slot.jam_selesai,
+                            )}
+                        </span>
+                    </button>
+                {:else}
+                    <div
+                        class="rounded-2xl border border-dashed border-border bg-surface/60 px-4 py-8 text-center"
+                    >
+                        <p class="text-sm text-muted-foreground">
+                            Belum ada jadwal pada hari ini.
+                        </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            class="mt-3"
+                            onclick={() => bukaTambah(hariAktif)}
+                        >
+                            <Plus class="size-4" />
+                            Tambah jadwal
+                        </Button>
+                    </div>
+                {/each}
+            </div>
         </div>
     {/if}
 </div>

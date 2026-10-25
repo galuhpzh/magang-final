@@ -23,7 +23,7 @@
     import Users from '@lucide/svelte/icons/users';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import {
@@ -148,33 +148,32 @@
 
 <AppHead title="Kelas" />
 
-<h1 class="sr-only">Kelas</h1>
-
-<div class="space-y-4">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <Heading
-            variant="small"
-            title="Data Kelas"
-            description={tab === 'kelas'
-                ? 'Daftar kelas beserta jurusan, wali kelas, dan jam masuk/pulang'
-                : 'Daftar jurusan di sekolah'}
-        />
-        <Button
-            type="button"
-            class="w-full sm:w-auto"
-            onclick={() =>
-                tab === 'kelas'
-                    ? (dialogTambahKelas = true)
-                    : (dialogTambahJurusan = true)}
-            data-test="tambah-kelas"
-        >
-            <Plus class="size-4" />
-            {tab === 'kelas' ? 'Tambah Kelas' : 'Tambah Jurusan'}
-        </Button>
-    </div>
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Manajemen"
+        title="Data Kelas"
+        description={tab === 'kelas'
+            ? 'Daftar kelas beserta jurusan, wali kelas, dan jam masuk/pulang.'
+            : 'Daftar jurusan di sekolah.'}
+        icon={Layers}
+    >
+        {#snippet actions()}
+            <Button
+                type="button"
+                onclick={() =>
+                    tab === 'kelas'
+                        ? (dialogTambahKelas = true)
+                        : (dialogTambahJurusan = true)}
+                data-test="tambah-kelas"
+            >
+                <Plus class="size-4" />
+                {tab === 'kelas' ? 'Tambah Kelas' : 'Tambah Jurusan'}
+            </Button>
+        {/snippet}
+    </PageHeader>
 
     <div
-        class="inline-flex w-full gap-1 rounded-lg border bg-card p-1 sm:w-auto"
+        class="inline-flex w-full gap-1 rounded-2xl border border-border/80 bg-card p-1.5 shadow-sm sm:w-auto"
         role="tablist"
         aria-label="Tab kelas"
     >
@@ -182,7 +181,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'kelas'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'kelas'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -196,7 +195,7 @@
             type="button"
             role="tab"
             aria-selected={tab === 'jurusan'}
-            class="inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:flex-none {tab ===
+            class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors sm:flex-none {tab ===
             'jurusan'
                 ? 'bg-accent-soft text-primary'
                 : 'text-muted-foreground hover:bg-surface'}"
@@ -220,7 +219,7 @@
                 placeholder={tab === 'kelas'
                     ? 'Cari nama kelas atau jurusan…'
                     : 'Cari nama atau kode jurusan…'}
-                class="pl-9"
+                class="h-11 pl-9"
                 data-test="input-cari-kelas"
             />
         </div>
@@ -237,9 +236,9 @@
                     : 'Kelas akan tampil di sini setelah ditambahkan'}
             />
         {:else}
-            <div class="hidden overflow-hidden rounded-lg border bg-card md:block">
+            <div class="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card md:block">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                    <thead class="border-b bg-surface-2/70 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
                             <th class="px-4 py-3 font-medium">Kelas</th>
                             <th class="px-4 py-3 font-medium">Jurusan</th>
@@ -324,7 +323,7 @@
 
             <div class="space-y-3 md:hidden">
                 {#each kelas.data as kelasItem (kelasItem.id)}
-                    <div class="space-y-2 rounded-lg border bg-card p-3" data-test="kartu-kelas">
+                    <div class="space-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-sm" data-test="kartu-kelas">
                         <div class="flex items-start justify-between gap-2">
                             <span class="font-medium">{kelasItem.nama}</span>
                             <span
@@ -419,9 +418,9 @@
                     : 'Jurusan akan tampil di sini setelah ditambahkan'}
             />
         {:else}
-            <div class="hidden overflow-hidden rounded-lg border bg-card md:block">
+            <div class="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card md:block">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                    <thead class="border-b bg-surface-2/70 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
                             <th class="px-4 py-3 font-medium">Kode</th>
                             <th class="px-4 py-3 font-medium">Nama Jurusan</th>
@@ -474,7 +473,7 @@
 
             <div class="space-y-3 md:hidden">
                 {#each jurusan as jurusanItem (jurusanItem.id)}
-                    <div class="space-y-2 rounded-lg border bg-card p-3" data-test="kartu-jurusan">
+                    <div class="space-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-sm" data-test="kartu-jurusan">
                         <div class="flex items-start justify-between gap-2">
                             <span class="font-medium">{jurusanItem.nama}</span>
                             <span

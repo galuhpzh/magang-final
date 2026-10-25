@@ -21,7 +21,7 @@
     import UserCog from '@lucide/svelte/icons/user-cog';
     import AppHead from '@/components/AppHead.svelte';
     import EmptyState from '@/components/EmptyState.svelte';
-    import Heading from '@/components/Heading.svelte';
+    import PageHeader from '@/components/PageHeader.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import {
@@ -77,25 +77,24 @@
 
 <AppHead title="Mata Pelajaran" />
 
-<h1 class="sr-only">Mata Pelajaran</h1>
-
-<div class="space-y-4">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <Heading
-            variant="small"
-            title="Data Mata Pelajaran"
-            description="Daftar mata pelajaran beserta guru pengampu"
-        />
-        <Button
-            type="button"
-            class="w-full sm:w-auto"
-            onclick={() => (dialogTambah = true)}
-            data-test="tambah-mapel"
-        >
-            <Plus class="size-4" />
-            Tambah Mata Pelajaran
-        </Button>
-    </div>
+<div class="space-y-5">
+    <PageHeader
+        eyebrow="Manajemen"
+        title="Data Mata Pelajaran"
+        description="Daftar mata pelajaran beserta guru pengampu."
+        icon={BookOpen}
+    >
+        {#snippet actions()}
+            <Button
+                type="button"
+                onclick={() => (dialogTambah = true)}
+                data-test="tambah-mapel"
+            >
+                <Plus class="size-4" />
+                Tambah Mata Pelajaran
+            </Button>
+        {/snippet}
+    </PageHeader>
 
     <form class="flex flex-col gap-2 sm:flex-row sm:items-center" onsubmit={terapkanFilter}>
         <div class="relative flex-1">
@@ -107,7 +106,7 @@
                 name="q"
                 bind:value={q}
                 placeholder="Cari nama atau kode mata pelajaran…"
-                class="pl-9"
+                class="h-11 pl-9"
                 data-test="input-cari-mapel"
             />
         </div>
@@ -123,9 +122,9 @@
                 : 'Mata pelajaran akan tampil di sini setelah ditambahkan'}
         />
     {:else}
-        <div class="hidden overflow-hidden rounded-lg border bg-card md:block">
+        <div class="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card md:block">
             <table class="w-full text-left text-sm">
-                <thead class="border-b bg-surface text-xs uppercase text-muted-foreground">
+                <thead class="border-b bg-surface-2/70 text-xs tracking-wide text-muted-foreground uppercase">
                     <tr>
                         <th class="px-4 py-3 font-medium">Kode</th>
                         <th class="px-4 py-3 font-medium">Mata Pelajaran</th>
@@ -189,7 +188,7 @@
 
         <div class="space-y-3 md:hidden">
             {#each mapel as mapelItem (mapelItem.id)}
-                <div class="space-y-2 rounded-lg border bg-card p-3" data-test="kartu-mapel">
+                <div class="space-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-sm" data-test="kartu-mapel">
                     <div class="flex items-start justify-between gap-2">
                         <span class="font-medium">{mapelItem.nama}</span>
                         <span
