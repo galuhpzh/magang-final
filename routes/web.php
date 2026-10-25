@@ -12,7 +12,11 @@ use App\Http\Controllers\Siswa\AbsenController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', function (Request $request) {
+    return $request->user() === null
+        ? redirect()->route('login')
+        : redirect()->to($request->user()->homeUrl());
+})->name('home');
 
 Route::middleware(['auth'])->get('dashboard', function (Request $request) {
     return redirect()->to($request->user()->homeUrl());
