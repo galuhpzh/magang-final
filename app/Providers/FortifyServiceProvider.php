@@ -63,6 +63,13 @@ class FortifyServiceProvider extends ServiceProvider
 
             return Hash::check($request->input('password'), $user->password) ? $user : null;
         });
+
+        // Fortify secara bawaan memvalidasi ulang kredensial memakai kolom
+        // username (`login`), yang tidak ada di tabel users. Konfirmasi kata
+        // sandi cukup memeriksa hash kata sandi milik user yang sedang login.
+        Fortify::confirmPasswordsUsing(function (User $user, ?string $password): bool {
+            return $password !== null && Hash::check($password, $user->password);
+        });
     }
 
     /**

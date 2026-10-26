@@ -20,3 +20,25 @@ test('password confirmation requires authentication', function () {
 
     $response->assertRedirect(route('login'));
 });
+
+test('user can confirm password using password akun', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->post(route('password.confirm.store'), [
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $response->assertSessionHas('auth.password_confirmed_at');
+});
+
+test('password confirmation fails with wrong password', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->post(route('password.confirm.store'), [
+        'password' => 'salah',
+    ]);
+
+    $response->assertSessionHasErrors('password');
+    $response->assertSessionMissing('auth.password_confirmed_at');
+});
