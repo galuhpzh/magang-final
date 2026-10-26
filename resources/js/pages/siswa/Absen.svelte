@@ -65,7 +65,7 @@
     let qrError = $state<string | null>(null);
     let meminta = $state(false);
 
-    const keliling = 2 * Math.PI * 70;
+    const keliling = 2 * Math.PI * 74;
 
     let rasio = $derived(masa_berlaku > 0 ? Math.max(0, Math.min(1, sisa / masa_berlaku)) : 0);
     let harusPolling = $derived(terpilih !== null && status !== 'berhasil');
@@ -169,8 +169,12 @@
 
         QRCode.toString(token, {
             type: 'svg',
-            margin: 1,
-            width: 320,
+            margin: 2,
+            width: 512,
+            color: {
+                dark: '#000000',
+                light: '#ffffff',
+            },
             errorCorrectionLevel: 'M',
         })
             .then((svg) => {
@@ -323,30 +327,28 @@
                             </p>
                         </div>
 
-                        <div
-                            class="relative flex size-64 items-center justify-center sm:size-72"
-                        >
+                        <div class="relative w-full max-w-[19rem]">
                             <svg
-                                class="absolute inset-0 size-full -rotate-90"
+                                class="pointer-events-none absolute inset-0 size-full -rotate-90"
                                 viewBox="0 0 160 160"
                                 aria-hidden="true"
                             >
                                 <circle
                                     cx="80"
                                     cy="80"
-                                    r="70"
+                                    r="74"
                                     fill="none"
                                     stroke="currentColor"
-                                    stroke-width="4"
+                                    stroke-width="3"
                                     class="text-border"
                                 />
                                 <circle
                                     cx="80"
                                     cy="80"
-                                    r="70"
+                                    r="74"
                                     fill="none"
                                     stroke="currentColor"
-                                    stroke-width="4"
+                                    stroke-width="3"
                                     stroke-linecap="round"
                                     stroke-dasharray={keliling}
                                     stroke-dashoffset={keliling * (1 - rasio)}
@@ -356,8 +358,10 @@
                                     style="transition: stroke-dashoffset 1s linear;"
                                 />
                             </svg>
+
                             <div
-                                class="size-48 overflow-hidden rounded-2xl bg-white p-2.5 shadow-md ring-1 ring-border sm:size-56"
+                                class="relative m-auto aspect-square w-[86%] rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/5 [&>svg]:block [&>svg]:size-full"
+                                data-test="qr-code"
                             >
                                 {@html qrSvg}
                             </div>
