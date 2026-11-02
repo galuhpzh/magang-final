@@ -18,6 +18,9 @@ test('admin melihat halaman operasional dengan pengaturan dan daftar kelas', fun
             ->component('admin/Operasional')
             ->where('pengaturan.jam_masuk_default', '07:00:00')
             ->where('pengaturan.jam_pulang_default', '16:00:00')
+            ->where('jam_harian.0.hari', 'senin')
+            ->where('jam_harian.0.jam_pulang', '16:00')
+            ->has('jam_harian', 6)
             ->has('kelas')
         );
 });
@@ -49,6 +52,45 @@ test('jam pulang default harus setelah jam masuk default', function () {
             'jam_pulang_default' => '07:00',
         ])
         ->assertSessionHasErrors('jam_pulang_default');
+});
+
+test('admin mengatur jam operasional untuk satu hari', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->put('/admin/operasional/jam-harian/sabtu', [
+            'jam_masuk' => '07:00',
+            'jam_pulang' => '13:00',
+        ])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('pengaturan_jam_harian', [
+        'hari' => 'sabtu',
+        'jam_masuk' => '07:00:00',
+        'jam_pulang' => '13:00:00',
+    ]);
+});
+
+test('jam pulang per hari harus setelah jam masuk', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->put('/admin/operasional/jam-harian/senin', [
+            'jam_masuk' => '07:00',
+            'jam_pulang' => '07:00',
+        ])
+        ->assertSessionHasErrors('jam_pulang');
+});
+
+test('hari operasional yang tidak dikenal ditolak', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->put('/admin/operasional/jam-harian/nyepi', [
+            'jam_masuk' => '07:00',
+            'jam_pulang' => '13:00',
+        ])
+        ->assertNotFound();
 });
 
 test('admin mengatur jam khusus untuk satu kelas', function () {

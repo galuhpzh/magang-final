@@ -43,6 +43,14 @@
         jam_pulang_default: string | null;
     };
 
+    type JamHarianItem = {
+        hari: string;
+        label: string;
+        jam_masuk: string;
+        jam_pulang: string;
+        dikonfigurasi: boolean;
+    };
+
     type HariLibur = { id: number; tanggal: string; keterangan: string };
 
     type Dispensasi = {
@@ -58,6 +66,7 @@
     let {
         tab,
         pengaturan,
+        jam_harian,
         kelas,
         libur,
         dispensasi,
@@ -65,6 +74,7 @@
     }: {
         tab: 'jam' | 'libur' | 'dispensasi';
         pengaturan: { jam_masuk_default: string; jam_pulang_default: string };
+        jam_harian: JamHarianItem[];
         kelas: KelasItem[];
         libur: HariLibur[];
         dispensasi: Dispensasi[];
@@ -72,9 +82,11 @@
     } = $props();
 
     let editing = $state<KelasItem | null>(null);
+    let editingHari = $state<JamHarianItem | null>(null);
     let hapusLibur = $state<HariLibur | null>(null);
     let hapusDispensasi = $state<Dispensasi | null>(null);
     let form = $state({ jam_masuk_default: '', jam_pulang_default: '' });
+    let formHari = $state({ jam_masuk: '', jam_pulang: '' });
 
     function jamSingkat(waktu: string | null): string | null {
         return waktu === null ? null : waktu.slice(0, 5);
@@ -102,6 +114,14 @@
             jam_pulang_default: jamSingkat(item.jam_pulang_default) ?? '',
         };
         editing = item;
+    }
+
+    function bukaEditHari(item: JamHarianItem) {
+        formHari = {
+            jam_masuk: item.jam_masuk,
+            jam_pulang: item.jam_pulang,
+        };
+        editingHari = item;
     }
 </script>
 
@@ -208,6 +228,36 @@
                 </Button>
             {/snippet}
         </Form>
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="font-medium">Jam per hari</h2>
+        <p class="text-sm text-muted-foreground">
+            Jam ini dipakai seluruh kelas yang tidak memiliki jam khusus. Hari tanpa konfigurasi
+            mengikuti jam default global.
+        </p>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {#each jam_harian as item (item.hari)}
+                <button
+                    type="button"
+                    class="rounded-2xl border border-border/80 bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-surface"
+                    onclick={() => bukaEditHari(item)}
+                    data-test={`jam-hari-${item.hari}`}
+                >
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold">{item.label}</span>
+                        {#if !item.dikonfigurasi}
+                            <span class="rounded-full bg-surface px-2 py-0.5 text-xs text-muted-foreground">
+                                Ikut global
+                            </span>
+                        {/if}
+                    </div>
+                    <p class="mt-2 font-mono text-sm text-muted-foreground">
+                        {item.jam_masuk} – {item.jam_pulang}
+                    </p>
+                </button>
+            {/each}
+        </div>
     </section>
 
     <section class="space-y-3">
@@ -542,6 +592,67 @@
         </section>
     {/if}
 </div>
+
+{#if editingHari}
+    <Dialog
+        open={true}
+        onOpenChange={(value) => {
+            if (!value) {
+                editingHari = null;
+            }
+        }}
+    >
+        <DialogContent>
+            {@const item = editingHari}
+            <Form
+                {...OperasionalController.updateJamHarian.form(item.hari)}
+                options={{ preserveScroll: true }}
+                onSuccess={() => (editingHari = null)}
+            >
+                {#snippet children({ errors, processing })}
+                    <DialogTitle>Jam operasional — {item.label}</DialogTitle>
+                    <DialogDescription>
+                        Atur jam masuk dan pulang seluruh kelas pada hari ini.
+                    </DialogDescription>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="grid gap-2">
+                            <Label for="hari-masuk">Jam masuk</Label>
+                            <Input
+                                id="hari-masuk"
+                                type="time"
+                                name="jam_masuk"
+                                bind:value={formHari.jam_masuk}
+                                required
+                                data-test="input-jam-masuk-hari"
+                            />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="hari-pulang">Jam pulang</Label>
+                            <Input
+                                id="hari-pulang"
+                                type="time"
+                                name="jam_pulang"
+                                bind:value={formHari.jam_pulang}
+                                required
+                                data-test="input-jam-pulang-hari"
+                            />
+                        </div>
+                    </div>
+                    <InputError message={errors.jam_masuk} />
+                    <InputError message={errors.jam_pulang} />
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onclick={() => (editingHari = null)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" disabled={processing} data-test="simpan-jam-hari">
+                            Simpan
+                        </Button>
+                    </DialogFooter>
+                {/snippet}
+            </Form>
+        </DialogContent>
+    </Dialog>
+{/if}
 
 {#if editing}
     <Dialog

@@ -73,6 +73,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
 
     Route::get('operasional', [OperasionalController::class, 'index'])->name('operasional');
     Route::put('operasional/pengaturan', [OperasionalController::class, 'updatePengaturan'])->name('operasional.pengaturan');
+    Route::put('operasional/jam-harian/{hari}', [OperasionalController::class, 'updateJamHarian'])->name('operasional.jam-harian');
     Route::put('operasional/jam-kelas/{kelas}', [OperasionalController::class, 'updateJamKelas'])->name('operasional.jam-kelas');
     Route::post('operasional/libur', [OperasionalController::class, 'storeLibur'])->name('operasional.libur.store');
     Route::delete('operasional/libur/{libur}', [OperasionalController::class, 'destroyLibur'])->name('operasional.libur.destroy');

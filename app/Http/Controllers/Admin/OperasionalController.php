@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Hari;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreDispensasiRequest;
 use App\Http\Requests\Admin\StoreLiburRequest;
+use App\Http\Requests\Admin\UpdateJamHarianRequest;
 use App\Http\Requests\Admin\UpdateJamKelasRequest;
 use App\Http\Requests\Admin\UpdatePengaturanRequest;
 use App\Models\DispensasiJadwal;
 use App\Models\Holiday;
 use App\Models\Kelas;
+use App\Models\PengaturanJamHarian;
 use App\Models\PengaturanSekolah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,10 +29,28 @@ class OperasionalController extends Controller
     {
         $tabDiminta = $request->string('tab')->toString();
         $tab = in_array($tabDiminta, ['jam', 'libur', 'dispensasi'], true) ? $tabDiminta : 'jam';
+        $pengaturan = PengaturanSekolah::utama();
+        $jamHarian = PengaturanJamHarian::query()
+            ->get()
+            ->keyBy(fn (PengaturanJamHarian $item) => $item->hari->value);
 
         return Inertia::render('admin/Operasional', [
             'tab' => $tab,
-            'pengaturan' => PengaturanSekolah::utama()->only(['jam_masuk_default', 'jam_pulang_default']),
+            'pengaturan' => $pengaturan->only(['jam_masuk_default', 'jam_pulang_default']),
+            'jam_harian' => collect(Hari::cases())
+                ->reject(fn (Hari $hari) => $hari === Hari::Minggu)
+                ->map(function (Hari $hari) use ($jamHarian, $pengaturan): array {
+                    $item = $jamHarian->get($hari->value);
+
+                    return [
+                        'hari' => $hari->value,
+                        'label' => ucfirst($hari->value),
+                        'jam_masuk' => substr($item->jam_masuk ?? $pengaturan->jam_masuk_default, 0, 5),
+                        'jam_pulang' => substr($item->jam_pulang ?? $pengaturan->jam_pulang_default, 0, 5),
+                        'dikonfigurasi' => $item !== null,
+                    ];
+                })
+                ->values(),
             'kelas' => Kelas::query()
                 ->orderBy('nama')
                 ->get(['id', 'nama', 'jam_masuk_default', 'jam_pulang_default']),
@@ -139,6 +160,27 @@ class OperasionalController extends Controller
             'message' => $kelas->jam_masuk_default === null
                 ? "Jam {$kelas->nama} mengikuti jam default global."
                 : "Jam default kelas {$kelas->nama} disimpan.",
+        ]);
+
+        return back();
+    }
+
+    /**
+     * Simpan jam masuk/pulang default untuk satu hari.
+     */
+    public function updateJamHarian(UpdateJamHarianRequest $request, string $hari): RedirectResponse
+    {
+        $namaHari = Hari::tryFrom($hari);
+        abort_if($namaHari === null, 404);
+
+        PengaturanJamHarian::query()->updateOrCreate(
+            ['hari' => $namaHari->value],
+            $request->validated(),
+        );
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => "Jam operasional hari {$namaHari->value} disimpan.",
         ]);
 
         return back();

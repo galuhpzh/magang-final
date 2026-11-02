@@ -93,8 +93,8 @@ class DataMasterSeeder extends Seeder
                 'tingkat' => $tingkat,
                 'jurusan_id' => Jurusan::where('kode', $kodeJurusan)->sole()->id,
                 'wali_kelas_id' => User::where('nip', $nipWali)->sole()->id,
-                'jam_masuk_default' => '07:00:00',
-                'jam_pulang_default' => '15:00:00',
+                'jam_masuk_default' => null,
+                'jam_pulang_default' => null,
             ]);
         }
 

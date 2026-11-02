@@ -3,6 +3,7 @@
 use App\Models\DispensasiJadwal;
 use App\Models\Holiday;
 use App\Models\Kelas;
+use App\Models\PengaturanJamHarian;
 use App\Models\PengaturanSekolah;
 use App\Models\User;
 use App\Services\OperasionalService;
@@ -42,6 +43,54 @@ test('jam khusus kelas menang atas jam global', function () {
 
     expect($status['jam_masuk'])->toBe('06:45')
         ->and($status['jam_pulang'])->toBe('14:00');
+});
+
+test('kelas memakai jam per hari saat tidak ada jam khusus kelas', function () {
+    buatPengaturanGlobal('06:00:00', '16:00:00');
+    PengaturanJamHarian::create([
+        'hari' => 'senin',
+        'jam_masuk' => '07:00:00',
+        'jam_pulang' => '13:40:00',
+    ]);
+    $kelas = Kelas::factory()->create([
+        'jam_masuk_default' => null,
+        'jam_pulang_default' => null,
+    ]);
+
+    $status = app(OperasionalService::class)->statusHariIni($kelas, '2026-11-02');
+
+    expect($status['jam_masuk'])->toBe('07:00')
+        ->and($status['jam_pulang'])->toBe('13:40');
+});
+
+test('jam khusus kelas menang atas jam per hari', function () {
+    buatPengaturanGlobal();
+    PengaturanJamHarian::create([
+        'hari' => 'senin',
+        'jam_masuk' => '07:00:00',
+        'jam_pulang' => '13:40:00',
+    ]);
+    $kelas = Kelas::factory()->create([
+        'jam_masuk_default' => '06:45:00',
+        'jam_pulang_default' => '14:00:00',
+    ]);
+
+    $status = app(OperasionalService::class)->statusHariIni($kelas, '2026-11-02');
+
+    expect($status['jam_masuk'])->toBe('06:45')
+        ->and($status['jam_pulang'])->toBe('14:00');
+});
+
+test('hari tanpa konfigurasi memakai jam global', function () {
+    buatPengaturanGlobal('06:00:00', '16:00:00');
+
+    $status = app(OperasionalService::class)->statusHariIni(
+        Kelas::factory()->create(['jam_masuk_default' => null, 'jam_pulang_default' => null]),
+        '2026-11-06',
+    );
+
+    expect($status['jam_masuk'])->toBe('06:00')
+        ->and($status['jam_pulang'])->toBe('16:00');
 });
 
 test('hari libur membuat kelas tidak masuk', function () {

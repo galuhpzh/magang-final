@@ -2,17 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\Hari;
 use App\Models\DispensasiJadwal;
 use App\Models\Holiday;
 use App\Models\Kelas;
+use App\Models\PengaturanJamHarian;
 use App\Models\PengaturanSekolah;
+use Illuminate\Support\Carbon;
 
 /**
  * Status operasional kelas per tanggal — ISSUE.md Phase 2e.
  *
  * Menjawab pertanyaan "apakah kelas X masuk pada tanggal Y dan jam
  * pulangnya berapa" dengan memperhitungkan hari libur, dispensasi, jam
- * khusus kelas, dan jam default global sekolah.
+ * khusus kelas, jam default per hari, dan jam default global sekolah.
  */
 class OperasionalService
 {
@@ -44,8 +47,17 @@ class OperasionalService
         }
 
         $pengaturan = PengaturanSekolah::utama();
-        $jamMasuk = $kelas->jam_masuk_default ?? $pengaturan->jam_masuk_default;
-        $jamPulang = $kelas->jam_pulang_default ?? $pengaturan->jam_pulang_default;
+        $hari = Hari::dariCarbon(Carbon::parse($tanggal));
+        $jamHarian = PengaturanJamHarian::query()
+            ->where('hari', $hari->value)
+            ->first();
+
+        $jamMasuk = $kelas->jam_masuk_default
+            ?? $jamHarian->jam_masuk
+            ?? $pengaturan->jam_masuk_default;
+        $jamPulang = $kelas->jam_pulang_default
+            ?? $jamHarian->jam_pulang
+            ?? $pengaturan->jam_pulang_default;
 
         $dispensasi = $this->cariDispensasi($kelas, $tanggal);
 
