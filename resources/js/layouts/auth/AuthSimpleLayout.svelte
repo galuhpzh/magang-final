@@ -59,7 +59,7 @@
             </div>
             <div>
                 <p class="text-sm font-semibold tracking-tight">
-                    SMK YPM-12 Tuban
+                    SMK YPM 12 Tuban
                 </p>
                 <p class="text-xs text-white/70">SIAKAD Absensi QR</p>
             </div>
@@ -121,7 +121,7 @@
                 </div>
                 <div>
                     <p class="text-sm font-semibold tracking-tight">
-                        SMK YPM-12 Tuban
+                        SMK YPM 12 Tuban
                     </p>
                     <p class="text-xs text-muted-foreground">
                         SIAKAD Absensi QR

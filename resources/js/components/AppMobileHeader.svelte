@@ -44,7 +44,7 @@
                 {title}
             </p>
             <p class="truncate text-[11px] text-muted-foreground">
-                SMK YPM-12 Tuban
+                SMK YPM 12 Tuban
             </p>
         </div>
 

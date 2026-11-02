@@ -14,7 +14,7 @@
     <div class="grid min-w-0 text-left">
         <span class="truncate text-sm leading-tight font-semibold">{name}</span>
         <span class="truncate text-xs text-muted-foreground"
-            >SMK YPM-12 Tuban</span
+            >SMK YPM 12 Tuban</span
         >
     </div>
 </div>

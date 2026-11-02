@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di belakang tunnel (ngrok) agar Laravel mendeteksi HTTPS dan IP asli.
+        // Aman untuk demo lokal; jangan dipakai apa adanya di produksi.
+        $middleware->trustProxies(at: '*');
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
