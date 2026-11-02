@@ -5,111 +5,271 @@ namespace Database\Seeders;
 use App\Models\GuruMapel;
 use App\Models\JadwalPelajaran;
 use App\Models\Kelas;
+use App\Models\MataPelajaran;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
- * Jadwal pelajaran mingguan sampel: senin–jumat, 4 sesi per hari,
- * dibuat tanpa bentrok jadwal kelas (unique kelas/hari/jam) maupun
- * bentrok guru (dipantau lewat set jadwal yang sudah terisi).
+ * Jadwal pelajaran demo dengan jam pelajaran 40 menit dan blok mapel
+ * mirip SKS. Satu mapel menempati 2–3 JP berurutan, misalnya Basis Data
+ * 3 SKS = 3 JP.
+ *
+ * Beban per minggu: MTK 5, BIN 5, BIG 4, INF 4, PWP 10, BAS 7, SJK 7,
+ * PJK 4, dan AGM 3 SKS (total 49 JP). Senin–Kamis 9 JP, Jumat 5 JP,
+ * Sabtu 8 JP; istirahat 09.40–10.00 dan 12.00–12.20 tidak dihitung JP.
  */
 class JadwalSeeder extends Seeder
 {
     /**
-     * Sesi belajar: jam_mulai, jam_selesai.
+     * Kode mapel yang dipakai jadwal demo.
+     *
+     * @var array<int, string>
+     */
+    private const KODE_MAPEL = [
+        'MTK',
+        'BIN',
+        'BIG',
+        'INF',
+        'PWP',
+        'BAS',
+        'SJK',
+        'PJK',
+        'AGM',
+    ];
+
+    /**
+     * Sesi 40 menit; istirahat tidak masuk daftar sesi. Hari dengan JP
+     * lebih sedikit memakai sesi awal.
      *
      * @var array<int, array{string, string}>
      */
     private const SESI = [
-        ['07:00:00', '08:30:00'],
-        ['08:30:00', '10:00:00'],
-        ['10:15:00', '11:45:00'],
-        ['12:30:00', '14:00:00'],
+        ['07:00:00', '07:40:00'],
+        ['07:40:00', '08:20:00'],
+        ['08:20:00', '09:00:00'],
+        ['09:00:00', '09:40:00'],
+        ['10:00:00', '10:40:00'],
+        ['10:40:00', '11:20:00'],
+        ['11:20:00', '12:00:00'],
+        ['12:20:00', '13:00:00'],
+        ['13:00:00', '13:40:00'],
     ];
 
-    private const HARI_EFEKTIF = ['senin', 'selasa', 'rabu', 'kamis', 'jumat'];
+    /**
+     * @var array<string, int>
+     */
+    private const JUMLAH_JP = [
+        'senin' => 9,
+        'selasa' => 9,
+        'rabu' => 9,
+        'kamis' => 9,
+        'jumat' => 5,
+        'sabtu' => 8,
+    ];
 
     /**
-     * Pasangan (mapel_id, guru_id) dari penugasan guru_mapel.
+     * Pola blok per kelas: kelas ke-N → hari → daftar [kode mapel, JP].
+     * Total tiap hari harus sama dengan JUMLAH_JP.
      *
-     * @var array<int, array{int, int}>
+     * @var array<int, array<string, array<int, array{string, int}>>>
+     */
+    private const JADWAL_KELAS = [
+        0 => [
+            'senin' => [
+                ['PWP', 2],
+                ['SJK', 2],
+                ['BAS', 3],
+                ['BIN', 2],
+            ],
+            'selasa' => [
+                ['PWP', 2],
+                ['INF', 2],
+                ['PWP', 2],
+                ['BIN', 3],
+            ],
+            'rabu' => [
+                ['SJK', 3],
+                ['BAS', 2],
+                ['PJK', 2],
+                ['INF', 2],
+            ],
+            'kamis' => [
+                ['PWP', 2],
+                ['AGM', 3],
+                ['BAS', 2],
+                ['BIG', 2],
+            ],
+            'jumat' => [
+                ['BIG', 2],
+                ['MTK', 3],
+            ],
+            'sabtu' => [
+                ['SJK', 2],
+                ['PWP', 2],
+                ['MTK', 2],
+                ['PJK', 2],
+            ],
+        ],
+        1 => [
+            'senin' => [
+                ['PJK', 2],
+                ['PWP', 3],
+                ['INF', 2],
+                ['MTK', 2],
+            ],
+            'selasa' => [
+                ['BIN', 3],
+                ['BAS', 2],
+                ['SJK', 2],
+                ['INF', 2],
+            ],
+            'rabu' => [
+                ['BAS', 3],
+                ['PJK', 2],
+                ['BAS', 2],
+                ['BIG', 2],
+            ],
+            'kamis' => [
+                ['BIN', 2],
+                ['BIG', 2],
+                ['SJK', 3],
+                ['PWP', 2],
+            ],
+            'jumat' => [
+                ['PWP', 3],
+                ['SJK', 2],
+            ],
+            'sabtu' => [
+                ['MTK', 3],
+                ['AGM', 3],
+                ['PWP', 2],
+            ],
+        ],
+        2 => [
+            'senin' => [
+                ['AGM', 3],
+                ['PJK', 2],
+                ['BIG', 2],
+                ['SJK', 2],
+            ],
+            'selasa' => [
+                ['MTK', 2],
+                ['PWP', 2],
+                ['MTK', 3],
+                ['PWP', 2],
+            ],
+            'rabu' => [
+                ['PWP', 3],
+                ['INF', 2],
+                ['SJK', 2],
+                ['BAS', 2],
+            ],
+            'kamis' => [
+                ['PJK', 2],
+                ['PWP', 3],
+                ['BIG', 2],
+                ['BAS', 2],
+            ],
+            'jumat' => [
+                ['BIN', 2],
+                ['BAS', 3],
+            ],
+            'sabtu' => [
+                ['BIN', 3],
+                ['INF', 2],
+                ['SJK', 3],
+            ],
+        ],
+    ];
+
+    /**
+     * Pasangan mapel: kode → [mapel_id, guru_id].
+     *
+     * @var array<string, array{int, int}>
      */
     private array $pasangan = [];
 
-    /** @var array<string, array<string, array<int, true>>> Jumlah terpakai: hari → jam → guru_id → true */
-    private array $guruTerpakai = [];
-
-    /** @var array<int, array<string, array<int, true>>> Mapel terpakai: kelas_id → hari → mapel_id → true */
-    private array $mapelTerpakai = [];
-
     /**
-     * Aman dijalankan berulang — baris yang sudah ada dilewati.
+     * Aman dijalankan berulang — baris dengan kelas/hari/jam sama
+     * diperbarui.
      */
     public function run(): void
     {
-        $this->pasangan = GuruMapel::orderBy('id')
-            ->get()
-            ->map(fn (GuruMapel $penugasan): array => [
-                $penugasan->mapel_id,
-                $penugasan->guru_id,
-            ])
-            ->all();
+        $this->pasangan = $this->susunPasangan();
+        $kelas = Kelas::query()->orderBy('id')->get();
 
-        Kelas::orderBy('id')->get()->each(function (Kelas $kelas, int $indexKelas): void {
-            foreach (self::HARI_EFEKTIF as $indexHari => $hari) {
-                foreach (self::SESI as [$jamMulai, $jamSelesai]) {
-                    $pilihan = $this->pilihPasangan($kelas->id, $hari, $jamMulai, $indexHari + $indexKelas);
+        if (count($this->pasangan) !== count(self::KODE_MAPEL)) {
+            throw new RuntimeException('JadwalSeeder membutuhkan seluruh mapel demo beserta guru pengampunya.');
+        }
 
-                    if ($pilihan === null) {
-                        continue;
+        if ($kelas->count() > count(self::JADWAL_KELAS)) {
+            throw new RuntimeException('JadwalSeeder demo hanya mendukung tiga kelas.');
+        }
+
+        foreach ($kelas->values() as $indexKelas => $itemKelas) {
+            foreach (self::JADWAL_KELAS[$indexKelas] as $hari => $blok) {
+                $jumlahSlot = array_sum(array_column($blok, 1));
+
+                if ($jumlahSlot !== self::JUMLAH_JP[$hari]) {
+                    throw new RuntimeException("Jumlah JP {$hari} kelas ke-{$indexKelas} tidak sesuai.");
+                }
+
+                $slot = 0;
+
+                foreach ($blok as [$kode, $jumlah]) {
+                    [$mapelId, $guruId] = $this->pasangan[$kode];
+
+                    for ($i = 0; $i < $jumlah; $i++) {
+                        [$jamMulai, $jamSelesai] = self::SESI[$slot];
+
+                        JadwalPelajaran::query()->updateOrCreate(
+                            [
+                                'kelas_id' => $itemKelas->id,
+                                'hari' => $hari,
+                                'jam_mulai' => $jamMulai,
+                            ],
+                            [
+                                'mapel_id' => $mapelId,
+                                'guru_id' => $guruId,
+                                'jam_selesai' => $jamSelesai,
+                            ],
+                        );
+
+                        $slot++;
                     }
-
-                    [$mapelId, $guruId] = $pilihan;
-
-                    JadwalPelajaran::firstOrCreate(
-                        [
-                            'kelas_id' => $kelas->id,
-                            'hari' => $hari,
-                            'jam_mulai' => $jamMulai,
-                        ],
-                        [
-                            'mapel_id' => $mapelId,
-                            'guru_id' => $guruId,
-                            'jam_selesai' => $jamSelesai,
-                        ],
-                    );
-
-                    $this->guruTerpakai[$hari][$jamMulai][$guruId] = true;
-                    $this->mapelTerpakai[$kelas->id][$hari][$mapelId] = true;
                 }
             }
-        });
+        }
     }
 
     /**
-     * Ambil pasangan mapel–guru pertama yang bebas pada hari/jam tersebut —
-     * guru belum mengajar di sesi itu dan mapel belum dipakai kelas yang
-     * sama pada hari itu — dimulai dari offset agar variasi mapel berbeda
-     * antar hari dan kelas.
-     *
-     * @return array{int, int}|null
+     * @return array<string, array{int, int}>
      */
-    private function pilihPasangan(int $kelasId, string $hari, string $jamMulai, int $offset): ?array
+    private function susunPasangan(): array
     {
-        $jumlah = count($this->pasangan);
+        $mapel = MataPelajaran::query()
+            ->whereIn('kode', self::KODE_MAPEL)
+            ->get()
+            ->keyBy('kode');
+        $pengampu = GuruMapel::query()
+            ->whereIn('mapel_id', $mapel->pluck('id'))
+            ->orderBy('id')
+            ->get()
+            ->keyBy('mapel_id');
 
-        for ($i = 0; $i < $jumlah; $i++) {
-            $pasangan = $this->pasangan[($offset + $i) % $jumlah];
-            [$mapelId, $guruId] = $pasangan;
+        $hasil = [];
 
-            if (isset($this->mapelTerpakai[$kelasId][$hari][$mapelId])) {
-                continue;
+        foreach (self::KODE_MAPEL as $kode) {
+            $itemMapel = $mapel->get($kode);
+            $penugasan = $itemMapel === null ? null : $pengampu->get($itemMapel->id);
+
+            if ($itemMapel === null || $penugasan === null) {
+                return [];
             }
 
-            if (! isset($this->guruTerpakai[$hari][$jamMulai][$guruId])) {
-                return $pasangan;
-            }
+            $hasil[$kode] = [$itemMapel->id, $penugasan->guru_id];
         }
 
-        return null;
+        return $hasil;
     }
 }

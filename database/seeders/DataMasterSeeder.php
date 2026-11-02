@@ -62,9 +62,9 @@ class DataMasterSeeder extends Seeder
      */
     private const PENUGASAN = [
         '100000011' => ['INF', 'SJK'],
-        '100000012' => ['PWP', 'BAS'],
+        '100000012' => ['PWP'],
         '100000013' => ['MTK', 'BIG', 'PJK'],
-        '100000014' => ['BIN', 'AGM'],
+        '100000014' => ['BIN', 'AGM', 'BAS'],
     ];
 
     /**

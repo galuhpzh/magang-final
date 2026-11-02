@@ -106,30 +106,31 @@ Cari IP komputer (`ipconfig` di Windows / `ip a` di Linux), lalu buka dari HP: `
 Semua akun dibuat oleh seeder (`database/seeders/`) dengan **password: `password`**.
 Login memakai NIS/NIP sesuai role (fitur login NIS/NIP diaktifkan pada Phase 1a).
 
-| Role       | Nama            | NIS/NIP   | Keterangan                                              |
-| ---------- | --------------- | --------- | ------------------------------------------------------- |
-| Superadmin | Super Admin     | 100000001 | Akses penuh                                             |
-| Admin      | Admin Sekolah   | 100000002 | Data master & jadwal                                    |
-| Guru       | Budi Santoso    | 100000011 | Wali kelas X TKJ 1, mapel Informatika & Sistem Jaringan |
-| Guru       | Siti Aminah     | 100000012 | Wali kelas XI TKJ 1, mapel Pemrograman Web & Basis Data |
-| Guru       | Andi Pratama    | 100000013 | Mapel Matematika, Bahasa Inggris, PJOK                  |
-| Guru       | Dewi Lestari    | 100000014 | Wali kelas X DKV 1, mapel Bahasa Indonesia & Agama      |
-| Siswa      | Ahmad Fauzi     | 20250001  | Kelas X TKJ 1                                           |
-| Siswa      | Bella Anindya   | 20250002  | Kelas X TKJ 1                                           |
-| Siswa      | Citra Dewi      | 20250003  | Kelas X TKJ 1                                           |
-| Siswa      | Dwi Saputra     | 20250004  | Kelas X TKJ 1                                           |
-| Siswa      | Eka Prasetyo    | 20250005  | Kelas XI TKJ 1                                          |
-| Siswa      | Fitri Handayani | 20250006  | Kelas XI TKJ 1                                          |
-| Siswa      | Galih Ramadhan  | 20250007  | Kelas XI TKJ 1                                          |
-| Siswa      | Indah Sari      | 20250008  | Kelas XI TKJ 1                                          |
-| Siswa      | Joko Susilo     | 20250009  | Kelas X DKV 1                                           |
-| Siswa      | Kartika Sari    | 20250010  | Kelas X DKV 1                                           |
-| Siswa      | Lutfi Hakim     | 20250011  | Kelas X DKV 1                                           |
-| Siswa      | Maya Putri      | 20250012  | Kelas X DKV 1                                           |
+| Role       | Nama            | NIS/NIP   | Keterangan                                                    |
+| ---------- | --------------- | --------- | ------------------------------------------------------------- |
+| Superadmin | Super Admin     | 100000001 | Akses penuh                                                   |
+| Admin      | Admin Sekolah   | 100000002 | Data master & jadwal                                          |
+| Guru       | Budi Santoso    | 100000011 | Wali kelas X TKJ 1, mapel Informatika & Sistem Jaringan       |
+| Guru       | Siti Aminah     | 100000012 | Wali kelas XI TKJ 1, mapel Pemrograman Web                    |
+| Guru       | Andi Pratama    | 100000013 | Mapel Matematika, Bahasa Inggris, PJOK                        |
+| Guru       | Dewi Lestari    | 100000014 | Wali kelas X DKV 1, mapel Bahasa Indonesia, Agama, Basis Data |
+| Siswa      | Ahmad Fauzi     | 20250001  | Kelas X TKJ 1                                                 |
+| Siswa      | Bella Anindya   | 20250002  | Kelas X TKJ 1                                                 |
+| Siswa      | Citra Dewi      | 20250003  | Kelas X TKJ 1                                                 |
+| Siswa      | Dwi Saputra     | 20250004  | Kelas X TKJ 1                                                 |
+| Siswa      | Eka Prasetyo    | 20250005  | Kelas XI TKJ 1                                                |
+| Siswa      | Fitri Handayani | 20250006  | Kelas XI TKJ 1                                                |
+| Siswa      | Galih Ramadhan  | 20250007  | Kelas XI TKJ 1                                                |
+| Siswa      | Indah Sari      | 20250008  | Kelas XI TKJ 1                                                |
+| Siswa      | Joko Susilo     | 20250009  | Kelas X DKV 1                                                 |
+| Siswa      | Kartika Sari    | 20250010  | Kelas X DKV 1                                                 |
+| Siswa      | Lutfi Hakim     | 20250011  | Kelas X DKV 1                                                 |
+| Siswa      | Maya Putri      | 20250012  | Kelas X DKV 1                                                 |
 
 Data demo lain yang dibuat seeder: 3 jurusan (TKJ, DKV, RPL), 3 kelas dengan wali kelas,
-9 mata pelajaran, penugasan mengampu 4 guru, jadwal mingguan senin–jumat (4 sesi/hari,
-tanpa bentrok), 3 hari libur, dan tahun ajaran 2025/2026.
+9 mata pelajaran, penugasan mengampu 4 guru, jadwal mingguan Senin–Sabtu dengan blok
+2–3 JP (Senin–Kamis 9 JP, Jumat 5 JP, Sabtu 8 JP, tanpa bentrok), 3 hari libur, dan
+tahun ajaran 2025/2026.
 
 ## Panduan Demo Cepat
 
@@ -142,7 +143,7 @@ dan aplikasi sudah berjalan (mis. `composer run dev`), lalu buka
 1. Login dengan **NIS `20250001`** dan password **`password`** (Ahmad Fauzi, X TKJ 1).
 2. Pilih menu **Absen**.
 3. QR hanya muncul saat ada jadwal kelas yang **sedang berlangsung** pada hari itu
-   (hari Senin–Jumat, sesuai jam pelajaran). QR berlaku **60 detik** dan hanya bisa
+   (hari Senin–Sabtu, sesuai jam pelajaran). QR berlaku **60 detik** dan hanya bisa
    dipakai sekali.
 4. Biarkan halaman terbuka; status di samping QR akan berubah otomatis setelah discan guru.
 
